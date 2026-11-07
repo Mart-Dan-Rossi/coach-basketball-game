@@ -1,4 +1,4 @@
-import type { Match } from "./match";
+import type { Match } from "./match.js";
 
 export type PlayerEditableStatsKeys =
   | "height"

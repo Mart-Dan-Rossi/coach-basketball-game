@@ -1,8 +1,8 @@
-import { Player } from "./players";
-import { Team } from "./team";
-import { Match } from "./match";
-import { PlayerEditableInfo } from "./myInterfaces";
-import { teamAInitialPositions, teamBInitialPositions } from "../utilities/exportableFunctions";
+import { Player } from "./players.js";
+import { Team } from "./team.js";
+import { Match } from "./match.js";
+import { PlayerEditableInfo } from "./myInterfaces.js";
+import { teamAInitialPositions, teamBInitialPositions } from "../utilities/exportableFunctions.js";
 
 export function createTeam(
   name: "TeamA" | "TeamB",

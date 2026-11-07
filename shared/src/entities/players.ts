@@ -2,9 +2,9 @@ import {
   roll20SidesDice,
   teamARimUbication,
   teamBRimUbication,
-} from "../utilities/exportableFunctions";
-import { LastAction, WaitType } from "./myInterfaces";
-import type { Team } from "./team";
+} from "../utilities/exportableFunctions.js";
+import { LastAction, WaitType } from "./myInterfaces.js";
+import type { Team } from "./team.js";
 
 export class Player {
   //Info

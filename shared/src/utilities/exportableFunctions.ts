@@ -4,9 +4,9 @@ import {
   PlayerEditableStatsKeys,
   PlayerStats,
   ValidPositions,
-} from "../entities/myInterfaces";
-import { Player } from "../entities/players";
-import { Team } from "../entities/team";
+} from "../entities/myInterfaces.js";
+import { Player } from "../entities/players.js";
+import { Team } from "../entities/team.js";
 
 export const teamARimUbication: Coordinate = [2, 8];
 export const teamBRimUbication: Coordinate = [27, 8];

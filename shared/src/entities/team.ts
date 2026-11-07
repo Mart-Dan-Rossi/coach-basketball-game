@@ -1,6 +1,6 @@
-import { getDistanceToRim } from "../utilities/exportableFunctions";
-import { Coordinate } from "./myInterfaces";
-import { Player } from "./players";
+import { getDistanceToRim } from "../utilities/exportableFunctions.js";
+import { Coordinate } from "./myInterfaces.js";
+import { Player } from "./players.js";
 
 export class Team {
   name: "TeamA" | "TeamB";

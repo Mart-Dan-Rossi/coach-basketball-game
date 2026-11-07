@@ -57,15 +57,15 @@ import {
   teamBDefensiveFTPositions,
   teamBOffensiveFTPositions,
   teamBRimUbication,
-} from "../utilities/exportableFunctions";
+} from "../utilities/exportableFunctions.js";
 import {
   ActionId,
   Coordinate,
   QuarterTimeLeft,
   WaitType,
-} from "./myInterfaces";
-import { Player } from "./players";
-import type { Team } from "./team";
+} from "./myInterfaces.js";
+import { Player } from "./players.js";
+import type { Team } from "./team.js";
 
 type Side = "TeamA" | "TeamB";
 

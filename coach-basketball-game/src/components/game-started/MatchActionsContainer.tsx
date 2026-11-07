@@ -1,0 +1,324 @@
+import React from "react";
+import { useContext, useState, useEffect } from "react";
+import { GameContext } from "../../context/GameContext";
+//@ts-ignore
+import "../../styles/MatchActionsContainer.css";
+import { ActionId, WaitType } from "../../entities/myInterfaces";
+import { Match } from "../../entities/match";
+import GameStatsModal from "./GameStatsModal";
+import toast from "react-hot-toast";
+import { runCommand } from "../../utilities/runCommand";
+
+interface Props {
+  match: Match;
+  setMatchState: (newMatchState: Match, action: string) => void;
+}
+
+const MatchActionsContainer = ({ match, setMatchState }: Props) => {
+  const {
+    activateConfirmButton,
+    setFinalisingAction,
+    setActivateConfirmButton,
+    confirmButtonHandler,
+    setConfirmButtonHandler,
+    setActionConfirmed,
+    actionConfirmed,
+  } = useContext(GameContext);
+
+  let matchCopy = match;
+
+  const [moveButtonSelected, setMoveButtonSelected] = useState(false);
+  const [stealAttemptButtonSelected, setStealAttemptButtonSelected] =
+    useState(false);
+  const [
+    interceptPassAttemptButtonSelected,
+    setInterceptPassAttemptButtonSelected,
+  ] = useState(false);
+  const [waitPressingButtonSelected, setOverwhelmingWaitingButtonSelected] =
+    useState(false);
+  const [waitCarefullyButtonSelected, setWaitWithCautionButtonSelected] =
+    useState(false);
+  const [passButtonSelected, setPassButtonSelected] = useState(false);
+  const [dribblingButtonSelected, setDribblingButtonSelected] = useState(false);
+  const [
+    waitWithoutTheBallButtonSelected,
+    setWaitWithoutTheBallButtonSelected,
+  ] = useState(false);
+  const [tripleThreatButtonSelected, setTripleThreatButtonSelected] =
+    useState(false);
+  const [shootButtonSelected, setShootButtonSelected] = useState(false);
+  const [endTurnButtonSelected, setEndTurnButtonSelected] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {}, [match.narration]);
+
+  const available = match.getAvailableActions();
+
+  const hideAll =
+    actionConfirmed === "move" ||
+    actionConfirmed === "dribbling" ||
+    actionConfirmed === "pass";
+
+  const isShown = (id: ActionId): boolean => !hideAll && available.includes(id);
+
+  const allActionsButtons = {
+    MOVE_BUTTON: {
+      id: 0,
+      text: "Move",
+      showState: isShown("move"),
+      selectedState: moveButtonSelected,
+      selectedSetter: setMoveButtonSelected,
+      actionFunction: handleMove,
+    },
+    STEAL_ATTEMPT_BUTTON: {
+      id: 1,
+      text: "Steal attempt",
+      showState: isShown("stealAttempt"),
+      selectedState: stealAttemptButtonSelected,
+      selectedSetter: setStealAttemptButtonSelected,
+      actionFunction: handleStealAttempt,
+    },
+    // INTERCEPT_PASS_ATTEMPT_BUTTON: {
+    //   id: 2,
+    //   text: "Intercept pass attempt",
+    //   showState: isShown("interceptPassAttempt"),
+    //   selectedState: interceptPassAttemptButtonSelected,
+    //   selectedSetter: setInterceptPassAttemptButtonSelected,
+    //   actionFunction: handleInterceptPassAttempt,
+    // },
+    OVERWHELING_WAITING_BUTTON: {
+      id: 3,
+      text: "Overwhelming waiting",
+      showState: isShown("overwhelmingWaiting"),
+      selectedState: waitPressingButtonSelected,
+      selectedSetter: setOverwhelmingWaitingButtonSelected,
+      actionFunction: () => handleWait("overwhelmingWaiting"),
+    },
+    WAIT_WITH_CAUTION_BUTTON: {
+      id: 4,
+      text: "Wait with caution",
+      showState: isShown("withCaution"),
+      selectedState: waitCarefullyButtonSelected,
+      selectedSetter: setWaitWithCautionButtonSelected,
+      actionFunction: () => handleWait("withCaution"),
+    },
+    PASS_BUTTON: {
+      id: 5,
+      text: "Pass",
+      showState: isShown("pass"),
+      selectedState: passButtonSelected,
+      selectedSetter: setPassButtonSelected,
+      actionFunction: handlePass,
+    },
+    DRIBBLING_BUTTON: {
+      id: 6,
+      text: "Dribbling",
+      showState: isShown("dribbling"),
+      selectedState: dribblingButtonSelected,
+      selectedSetter: setDribblingButtonSelected,
+      actionFunction: handleDribbling,
+    },
+    WAIT_WITHOUT_THE_BALL_BUTTON: {
+      id: 7,
+      text: "Wait without the ball",
+      showState: isShown("withoutTheBall"),
+      selectedState: waitWithoutTheBallButtonSelected,
+      selectedSetter: setWaitWithoutTheBallButtonSelected,
+      actionFunction: () => handleWait("withoutTheBall"),
+    },
+    TRIPLE_THREAT_BUTTON: {
+      id: 8,
+      text: "Triple threat",
+      showState: isShown("tripleThreat"),
+      selectedState: tripleThreatButtonSelected,
+      selectedSetter: setTripleThreatButtonSelected,
+      actionFunction: () => handleWait("tripleThreat"),
+    },
+    SHOOT_BUTTON: {
+      id: 9,
+      text: "Shoot",
+      showState: isShown("shoot"),
+      selectedState: shootButtonSelected,
+      selectedSetter: setShootButtonSelected,
+
+      actionFunction: handleShot,
+    },
+    END_TURN_BUTTON: {
+      id: 10,
+      text: "End turn",
+      showState: isShown("endTurn"),
+      selectedState: endTurnButtonSelected,
+      selectedSetter: setEndTurnButtonSelected,
+      actionFunction: handleEndTurn,
+    },
+  };
+
+  function handleMove(): void {
+    setActionConfirmed(() => "move");
+    setFinalisingAction(() => true);
+    setMoveButtonSelected(() => false);
+  }
+
+  function handleStealAttempt(): void {
+    setActionConfirmed(() => "stealAttempt");
+
+    runCommand(
+      () => matchCopy.handleStealAttempt(),
+      "while handling steal attempt",
+    );
+
+    setMatchState(match, "Steal attempt");
+  }
+
+  function handleInterceptPassAttempt(): void {
+    setActionConfirmed(() => "interceptPassAttempt");
+  }
+
+  function handlePass(): void {
+    setActionConfirmed(() => "pass");
+    setFinalisingAction(() => true);
+  }
+
+  function handleDribbling(): void {
+    setActionConfirmed(() => "dribbling");
+    setFinalisingAction(() => true);
+    setDribblingButtonSelected(() => false);
+  }
+
+  function handleWait(type: WaitType): void {
+    setActionConfirmed(() => type);
+
+    // setWaitWithCautionButtonSelected(() => false);
+    // setOverwhelmingWaitingButtonSelected(() => false);
+    // setWaitWithoutTheBallButtonSelected(() => false);
+    // setTripleThreatButtonSelected(() => false);
+
+    runCommand(
+      () => matchCopy.handlePlayerWait(type),
+      `while handling ${type} wait`,
+    );
+
+    setMatchState(matchCopy, `Handle ${type} wait`);
+
+    // setActivePlayer(() => matchCopy.getActivePlayer());
+  }
+
+  function handleShot(): void {
+    // setActionConfirmed(() => "shoot");
+    // setShootButtonSelected(() => false);
+
+    runCommand(
+      () => matchCopy.shotAttemptedStatus(),
+      `while handling shot status`,
+    );
+
+    handleEndTurn();
+  }
+
+  function handleEndTurn(): void {
+    setActionConfirmed(() => "end turn");
+
+    setEndTurnButtonSelected(() => false);
+
+    runCommand(() => matchCopy.handleEndTurn(), `while handling end turn`);
+    setMatchState(matchCopy, `Handle end turn`);
+  }
+
+  function clickActionButtonHandler(
+    previousValueOfThisActionState: boolean,
+    setter: React.Dispatch<React.SetStateAction<boolean>>,
+    actionFunction: (match: Match) => void,
+  ): () => void {
+    return () => {
+      previousValueOfThisActionState
+        ? setActivateConfirmButton(() => false)
+        : setActivateConfirmButton(() => true);
+
+      let actionContent = Object.values(allActionsButtons);
+
+      for (let i = 0; i < actionContent.length; i++) {
+        actionContent[i].selectedSetter(false);
+      }
+
+      setter(!previousValueOfThisActionState);
+
+      setConfirmButtonHandler(() => actionFunction);
+    };
+  }
+
+  function clickStatsButtonHandler(): void {
+    setIsModalOpen(true);
+  }
+
+  return (
+    <div>
+      <div className="match-actions-container">
+        <div className="header-container">
+          <div className="stats-button">
+            <button onClick={clickStatsButtonHandler}>Stats</button>
+          </div>
+          <h4>Actions</h4>
+          <span>
+            {match.getActivePlayer()
+              ? `Points left: ${match.getActivePlayer()?.actionPoints}`
+              : ""}
+          </span>
+        </div>
+
+        <div className="actions-container">
+          {Object.values(allActionsButtons).map((action) => {
+            return (
+              <div
+                className={action.showState ? "" : "display-none"}
+                key={action.text}
+              >
+                {action.showState && (
+                  <button
+                    onClick={clickActionButtonHandler(
+                      action.selectedState,
+                      action.selectedSetter,
+                      action.actionFunction,
+                    )}
+                    className={action.selectedState ? "selected" : ""}
+                  >
+                    {action.text}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <button
+          onClick={
+            activateConfirmButton
+              ? () => {
+                  confirmButtonHandler();
+                }
+              : () => {
+                  toast("Select action first");
+                }
+          }
+          className={
+            activateConfirmButton ? "confirm-button" : "disabled confirm-button"
+          }
+        >
+          Confirm
+        </button>
+      </div>
+
+      <div className="game-narration-container">
+        {match.narration.map((string, index) => {
+          return <p key={`narrationRow${index}`}>{string}</p>;
+        })}
+      </div>
+      <GameStatsModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        matchState={matchCopy}
+      />
+    </div>
+  );
+};
+
+export default MatchActionsContainer;

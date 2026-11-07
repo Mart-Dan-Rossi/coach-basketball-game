@@ -1,5 +1,5 @@
 import React from "react";
-import { Match } from "../../entities/match";
+import { Match } from "@basket/shared";
 interface Props {
   match: Match;
 }

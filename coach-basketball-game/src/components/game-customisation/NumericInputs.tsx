@@ -1,5 +1,5 @@
 import React from "react";
-import { PlayerEditableInfo, PlayerEditableStatsKeys, PlayerStats } from "../../entities/myInterfaces";
+import { PlayerEditableInfo, PlayerEditableStatsKeys, PlayerStats } from "@basket/shared";
 import NumericInput from "./NumericInput";
 
 interface Props {

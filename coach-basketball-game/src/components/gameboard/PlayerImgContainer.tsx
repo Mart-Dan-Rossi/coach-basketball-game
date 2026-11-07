@@ -1,5 +1,5 @@
 import React from "react";
-import { Team } from "../../entities/team";
+import { Team } from "@basket/shared";
 import DrawPlayer from "./DrawPlayer";
 import DrawPlayerInfoPopupInBoard from "./DrawPlayerInfoPopupInBoard";
 

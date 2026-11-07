@@ -4,9 +4,9 @@ import {
   TeamAStats,
   TeamBStats,
   PlayerStats,
-} from "../entities/myInterfaces";
-import { Player } from "../entities/players";
-import { Match } from "../entities/match";
+} from "@basket/shared";
+import { Player } from "@basket/shared";
+import { Match } from "@basket/shared";
 
 export interface GameContextProps {
   playerA1Stats: PlayerEditableInfo;

@@ -1,10 +1,10 @@
 import { GameContext } from "./GameContext";
 import React, { useRef } from "react";
 import { useState } from "react";
-import { getInitialPlayerStatsOnCreation } from "../utilities/exportableFunctions";
-import { initialGameBoard } from "../utilities/exportableFunctions";
-import { Player } from "../entities/players";
-import { Match } from "../entities/match";
+import { getInitialPlayerStatsOnCreation } from "@basket/shared";
+import { initialGameBoard } from "@basket/shared";
+import { Player } from "@basket/shared";
+import { Match } from "@basket/shared";
 
 interface props {
   children: JSX.Element | JSX.Element[];

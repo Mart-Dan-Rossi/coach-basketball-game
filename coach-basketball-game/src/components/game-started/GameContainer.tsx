@@ -6,8 +6,8 @@ import { GameContext } from "../../context/GameContext";
 import "../../styles/GameContainer.css";
 import MatchInfo from "./MatchInfo";
 import MatchActionsContainer from "./MatchActionsContainer";
-import { Match } from "../../entities/match";
-import { createMatch } from "../../entities/matchFactory";
+import { Match } from "@basket/shared";
+import { createMatch } from "@basket/shared";
 
 const GameContainer = () => {
   const { teamAStats, teamBStats, matchHistoryRef } = useContext(GameContext);

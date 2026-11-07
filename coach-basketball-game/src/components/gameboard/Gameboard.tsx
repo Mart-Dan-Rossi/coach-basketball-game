@@ -1,6 +1,6 @@
 import React from "react";
 import { useEffect, useContext } from "react";
-import { Team } from "../../entities/team";
+import { Team } from "@basket/shared";
 //@ts-ignore
 import "../../styles/Gameboard.css";
 import PlayerImgContainer from "./PlayerImgContainer";
@@ -8,12 +8,12 @@ import { GameContext } from "../../context/GameContext";
 import {
   boardXDimentions,
   boardYDimentions,
-} from "../../utilities/exportableFunctions";
-import { Player } from "../../entities/players";
-import { Match } from "../../entities/match";
+} from "@basket/shared";
+import { Player } from "@basket/shared";
+import { Match } from "@basket/shared";
 import toast from "react-hot-toast";
 import { runCommand } from "../../utilities/runCommand";
-import { Coordinate } from "../../entities/myInterfaces";
+import { Coordinate } from "@basket/shared";
 
 interface Props {
   match: Match;

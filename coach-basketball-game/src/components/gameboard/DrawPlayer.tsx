@@ -1,6 +1,6 @@
 import React from "react";
-import { Team } from "../../entities/team";
-import { Coordinate } from "../../entities/myInterfaces";
+import { Team } from "@basket/shared";
+import { Coordinate } from "@basket/shared";
 
 interface Props {
   team: Team;

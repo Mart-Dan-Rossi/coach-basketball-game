@@ -3,8 +3,8 @@ import { useContext, useState, useEffect } from "react";
 import { GameContext } from "../../context/GameContext";
 //@ts-ignore
 import "../../styles/MatchActionsContainer.css";
-import { ActionId, WaitType } from "../../entities/myInterfaces";
-import { Match } from "../../entities/match";
+import { ActionId, WaitType } from "@basket/shared";
+import { Match } from "@basket/shared";
 import GameStatsModal from "./GameStatsModal";
 import toast from "react-hot-toast";
 import { runCommand } from "../../utilities/runCommand";

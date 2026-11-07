@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import Modal from "../Modal";
-import { Match } from "../../entities/match";
-import { PlayerGameStats, TeamGameStats } from "../../entities/myInterfaces";
+import { Match } from "@basket/shared";
+import { PlayerGameStats, TeamGameStats } from "@basket/shared";
 //@ts-ignore
 import "../../styles/GameStatsModal.css";
-import { playerPositionDetection } from "../../utilities/exportableFunctions";
+import { playerPositionDetection } from "@basket/shared";
 
 type DisplayTeamStat =
   | { type: "fg"; label: string }

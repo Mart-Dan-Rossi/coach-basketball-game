@@ -4,7 +4,7 @@ import {
   PlayerEditableStatsKeys,
   PlayerStats,
   ValidPositions,
-} from "../../entities/myInterfaces";
+} from "@basket/shared";
 import NumericInputs from "./NumericInputs";
 //@ts-ignore
 import "../../styles/CreatePlayer.css";

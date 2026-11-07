@@ -1,8 +1,8 @@
 import React from "react";
-import { Player } from "../../entities/players";
+import { Player } from "@basket/shared";
 import DrawSkillsIconsInPlayers from "./DrawSkillsIconsInPlayers";
 import DrawStatRowOfPopup from "./DrawStatRowOfPopup";
-import { playerPositionDetection } from "../../utilities/exportableFunctions";
+import { playerPositionDetection } from "@basket/shared";
 
 interface Props {
   player: Player;

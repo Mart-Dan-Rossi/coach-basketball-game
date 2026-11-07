@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import { GameContext } from "../../context/GameContext";
-import { playerPositionDetection } from "../../utilities/exportableFunctions";
+import { playerPositionDetection } from "@basket/shared";
 import CreatePlayer from "./CreatePlayer";
 import { CSSTransition, SwitchTransition } from "react-transition-group";
 //@ts-ignore

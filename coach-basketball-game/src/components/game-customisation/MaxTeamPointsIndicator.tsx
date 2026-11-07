@@ -1,5 +1,5 @@
 import React from "react";
-import { numberEntire } from "../../utilities/exportableFunctions";
+import { numberEntire } from "@basket/shared";
 
 // @ts-ignore
 import "../../styles/MaxTeamPointsIndicator.css";

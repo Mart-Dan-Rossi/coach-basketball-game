@@ -3,7 +3,7 @@ import CreateTeam from "./CreateTeam";
 //@ts-ignore
 import "../../styles/CustomizeGame.css";
 import { SwitchTransition, CSSTransition } from "react-transition-group";
-import { maxTeamPointsInTeamCreation } from "../../utilities/exportableFunctions";
+import { maxTeamPointsInTeamCreation } from "@basket/shared";
 
 const CustomizeGame = () => {
   const [totalTeamAPoints, setTotalTeamAPoints] = useState(

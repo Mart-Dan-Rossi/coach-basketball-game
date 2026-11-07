@@ -3,7 +3,7 @@ import {
   PlayerEditableInfo,
   PlayerEditableStatsKeys,
   PlayerStats,
-} from "../../entities/myInterfaces";
+} from "@basket/shared";
 import {
   firstLetterToUpper,
   getMaxStatPerPosition,
@@ -12,7 +12,7 @@ import {
   numberEntire,
   separateCamelCaseBySpace,
   setPointsUsedOnThisSkill,
-} from "../../utilities/exportableFunctions";
+} from "@basket/shared";
 //@ts-ignore
 import "../../styles/NumericInput.css";
 import toast from "react-hot-toast";

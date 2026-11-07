@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import {
   calculatePlayerOverallRating,
   playerPositionDetection,
-} from "../../utilities/exportableFunctions";
+} from "@basket/shared";
 import { GameContext } from "../../context/GameContext";
 
 interface Props {

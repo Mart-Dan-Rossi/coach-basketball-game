@@ -434,8 +434,15 @@ function Gameboard({ match, setMatchState }: Props) {
 
   function makePass(receiverUbication: Coordinate): () => void {
     return () => {
+      const passerSide = match.getActivePlayer()?.team;
+
+      if (!passerSide) {
+        toast.error("Error: there is no active player to make the pass");
+        return;
+      }
+
       runCommand(
-        () => match.passBall(receiverUbication),
+        () => match.passBall(passerSide, receiverUbication),
         `while handling pass`,
       );
 

@@ -480,10 +480,6 @@ export function isInBackHalfCourt(
       ? playerUbicationX
       : 29 - playerUbicationX;
 
-    console.log("teamAAtacking: ", teamAAtacking);
-    console.log("normalizedX: ", playerUbicationX, normalizedX);
-    console.log("return: ", normalizedX <= 14);
-
     return normalizedX <= 14;
   } else {
     return false;

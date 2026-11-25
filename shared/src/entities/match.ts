@@ -201,13 +201,14 @@ export class Match {
     this.handleStealAttempt();
   }
 
-  passBall(receiverPosition: Coordinate): void {
-    const passer = this.getPlayerWithBall("passBall");
+  passBall(side: Side, receiverUbication: Coordinate): void {
+    const passer = this.getActivePlayerFor(side);
     this.assertAvailable("pass");
 
-    const receiver = this.getPlayerAtPosition(
-      receiverPosition,
-      "handlePassAction",
+    const receiver = this.teamOf(side).players.find(
+      (p) =>
+        p.ubicationX === receiverUbication[0] &&
+        p.ubicationY === receiverUbication[1],
     );
 
     if (!receiver) throw new Error("Receiver not found");

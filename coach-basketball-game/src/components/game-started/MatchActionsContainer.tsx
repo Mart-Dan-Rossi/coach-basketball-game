@@ -54,6 +54,8 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
 
   const available = match.getAvailableActions();
 
+  const activeSide = match.getActivePlayer()?.team;
+
   const hideAll =
     actionConfirmed === "move" ||
     actionConfirmed === "dribbling" ||
@@ -160,10 +162,12 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
   }
 
   function handleStealAttempt(): void {
+    if (!activeSide) return;
+
     setActionConfirmed(() => "stealAttempt");
 
     runCommand(
-      () => matchCopy.handleStealAttempt(),
+      () => match.stealAttempt(activeSide),
       "while handling steal attempt",
     );
 
@@ -186,6 +190,8 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
   }
 
   function handleWait(type: WaitType): void {
+    if (!activeSide) return;
+
     setActionConfirmed(() => type);
 
     // setWaitWithCautionButtonSelected(() => false);
@@ -194,7 +200,7 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
     // setTripleThreatButtonSelected(() => false);
 
     runCommand(
-      () => matchCopy.handlePlayerWait(type),
+      () => match.wait(activeSide, type),
       `while handling ${type} wait`,
     );
 
@@ -204,23 +210,25 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
   }
 
   function handleShot(): void {
-    // setActionConfirmed(() => "shoot");
-    // setShootButtonSelected(() => false);
+    if (!activeSide) return;
 
-    runCommand(
-      () => matchCopy.shotAttemptedStatus(),
-      `while handling shot status`,
-    );
+    setActionConfirmed(() => "end turn");
+    setShootButtonSelected(() => false);
+    setEndTurnButtonSelected(() => false);
 
-    handleEndTurn();
+    runCommand(() => match.shoot(activeSide), "while handling shot");
+
+    setMatchState(match, "Shoot");
   }
 
   function handleEndTurn(): void {
+    if (!activeSide) return;
+
     setActionConfirmed(() => "end turn");
 
     setEndTurnButtonSelected(() => false);
 
-    runCommand(() => matchCopy.handleEndTurn(), `while handling end turn`);
+    runCommand(() => match.endTurn(activeSide), `while handling end turn`);
     setMatchState(matchCopy, `Handle end turn`);
   }
 

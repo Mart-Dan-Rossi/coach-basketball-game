@@ -5,10 +5,7 @@ import { Team } from "@basket/shared";
 import "../../styles/Gameboard.css";
 import PlayerImgContainer from "./PlayerImgContainer";
 import { GameContext } from "../../context/GameContext";
-import {
-  boardXDimentions,
-  boardYDimentions,
-} from "@basket/shared";
+import { boardXDimentions, boardYDimentions } from "@basket/shared";
 import { Player } from "@basket/shared";
 import { Match } from "@basket/shared";
 import toast from "react-hot-toast";
@@ -410,7 +407,7 @@ function Gameboard({ match, setMatchState }: Props) {
                           confirmPlayerSelection(
                             isTeamA ? teamA : teamB,
                             thisUbication,
-                            setActivateConfirmButton,
+                            // setActivateConfirmButton,
                             // isTeamA ? teamB : teamA,
                           ),
                       );
@@ -453,71 +450,104 @@ function Gameboard({ match, setMatchState }: Props) {
     };
   }
 
-  function confirmPlayerSelection(
-    team: Team,
-    ubicationScaned: number[],
-    // otherTeam: Team,
-    setActivateConfirmButton: React.Dispatch<React.SetStateAction<boolean>>,
-  ): void {
-    let teamStillHaveTurnLeft = false;
-    team.players.forEach((player) => {
-      if (!teamStillHaveTurnLeft && player.playerHaveTurn) {
-        teamStillHaveTurnLeft = player.playerHaveTurn;
+  // function confirmPlayerSelection(
+  //   team: Team,
+  //   ubicationScaned: number[],
+  //   // otherTeam: Team,
+  //   setActivateConfirmButton: React.Dispatch<React.SetStateAction<boolean>>,
+  // ): void {
+  //   let teamStillHaveTurnLeft = false;
+  //   team.players.forEach((player) => {
+  //     if (!teamStillHaveTurnLeft && player.playerHaveTurn) {
+  //       teamStillHaveTurnLeft = player.playerHaveTurn;
+  //     }
+
+  //     let playerUbication = [player.ubicationX, player.ubicationY];
+
+  //     if (
+  //       playerUbication[0] === ubicationScaned[0] &&
+  //       playerUbication[1] === ubicationScaned[1]
+  //     ) {
+  //       player.setPlayerSelected(true);
+  //     }
+  //   });
+
+  //   // team.setTeamTurn(false);
+  //   // team.setTeamTurnLeft(false);
+
+  //   // let newActivePlayer: Player;
+
+  //   // if (otherTeam.teamTurnLeft) {
+  //   //   otherTeam.setTeamTurn(true);
+  //   // } else {
+  //   //   let teamASelectedPlayer = teamA.returnSelectedPlayer();
+  //   //   let teamBSelectedPlayer = teamB.returnSelectedPlayer();
+
+  //   //   if (teamASelectedPlayer && teamBSelectedPlayer) {
+  //   //     try {
+  //   //       newActivePlayer = compareIniciatives(
+  //   //         teamASelectedPlayer,
+  //   //         teamBSelectedPlayer,
+  //   //         !!teamA.getPlayerWithBall(),
+  //   //       );
+  //   //       setActivePlayer(() => newActivePlayer);
+  //   //       newActivePlayer.setActivePlayer(true);
+  //   //       newActivePlayer.setPlayerSelected(false);
+
+  //   //       if (newActivePlayer.team === "TeamA") {
+  //   //         setPlayerClikedTeamA(() => [0, 0]);
+  //   //       } else {
+  //   //         setPlayerClikedTeamB(() => [0, 0]);
+  //   //       }
+  //   //     } catch (err) {
+  //   //       console.error(err, matchHistoryRef.current);
+  //   //       toast.error(`${err} in confirmPlayerSelection`);
+  //   //     }
+  //   //   } else {
+  //   //     console.error(
+  //   //       "At least 1 selected player was not found while confirming player selection",
+  //   //       matchHistoryRef.current,
+  //   //     );
+  //   //     toast.error(
+  //   //       "Error: At least 1 selected player was not found while confirming player selection",
+  //   //     );
+  //   //   }
+  //   // }
+
+  //   setActivateConfirmButton(() => false);
+  // }
+
+  function confirmPlayerSelection(team: Team, ubicationScaned: number[]): void {
+    const player = team.players.find(
+      (p) =>
+        p.ubicationX === ubicationScaned[0] &&
+        p.ubicationY === ubicationScaned[1],
+    );
+
+    if (!player) {
+      toast.error(
+        "Error: selected player not found while confirming selection",
+      );
+      return;
+    }
+
+    runCommand(
+      () => match.selectPlayer(team.name, player.position),
+      "select player",
+    );
+
+    const active = match.getActivePlayer();
+
+    if (active) {
+      if (active.team === "TeamA") {
+        setPlayerClikedTeamA(() => [0, 0]);
+      } else {
+        setPlayerClikedTeamB(() => [0, 0]);
       }
-
-      let playerUbication = [player.ubicationX, player.ubicationY];
-
-      if (
-        playerUbication[0] === ubicationScaned[0] &&
-        playerUbication[1] === ubicationScaned[1]
-      ) {
-        player.setPlayerSelected(true);
-      }
-    });
-
-    // team.setTeamTurn(false);
-    // team.setTeamTurnLeft(false);
-
-    // let newActivePlayer: Player;
-
-    // if (otherTeam.teamTurnLeft) {
-    //   otherTeam.setTeamTurn(true);
-    // } else {
-    //   let teamASelectedPlayer = teamA.returnSelectedPlayer();
-    //   let teamBSelectedPlayer = teamB.returnSelectedPlayer();
-
-    //   if (teamASelectedPlayer && teamBSelectedPlayer) {
-    //     try {
-    //       newActivePlayer = compareIniciatives(
-    //         teamASelectedPlayer,
-    //         teamBSelectedPlayer,
-    //         !!teamA.getPlayerWithBall(),
-    //       );
-    //       setActivePlayer(() => newActivePlayer);
-    //       newActivePlayer.setActivePlayer(true);
-    //       newActivePlayer.setPlayerSelected(false);
-
-    //       if (newActivePlayer.team === "TeamA") {
-    //         setPlayerClikedTeamA(() => [0, 0]);
-    //       } else {
-    //         setPlayerClikedTeamB(() => [0, 0]);
-    //       }
-    //     } catch (err) {
-    //       console.error(err, matchHistoryRef.current);
-    //       toast.error(`${err} in confirmPlayerSelection`);
-    //     }
-    //   } else {
-    //     console.error(
-    //       "At least 1 selected player was not found while confirming player selection",
-    //       matchHistoryRef.current,
-    //     );
-    //     toast.error(
-    //       "Error: At least 1 selected player was not found while confirming player selection",
-    //     );
-    //   }
-    // }
+    }
 
     setActivateConfirmButton(() => false);
+    setMatchState(match, "Select player");
   }
 
   return (

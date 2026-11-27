@@ -1,6 +1,7 @@
 import {
   createMatch,
   getInitialPlayerStatsOnCreation,
+  Team,
   type Match,
 } from "@basket/shared";
 
@@ -51,7 +52,7 @@ function playOneStep(match: Match, recent: string[]): void {
     const team = side === "TeamA" ? match.teamA : match.teamB;
     for (const p of team.players.filter((p) => p.playerHaveTurn)) {
       commands.push({
-        label: `${side} selecciona ${p.position}`,
+        label: `${side} selects ${p.position}`,
         run: () => match.selectPlayer(side, p.position),
       });
     }
@@ -143,13 +144,16 @@ match.start();
 
 const recent: string[] = [];
 let steps = 0;
+let before = describeTurns(match);
 let stepsWithoutClock = 0;
 let lastClock = "";
 let problem: string | null = null;
 
 try {
   while (!match.gameOver && steps < MAX_STEPS) {
+    before = describeTurns(match);
     playOneStep(match, recent);
+    checkInvariants(match);
     steps++;
 
     const clock = `${match.quarter}-${match.timeLeft.minutes}-${match.timeLeft.seconds}`;
@@ -208,6 +212,101 @@ function dumpState(match: Match): void {
   match.narration.slice(0, 8).forEach((l) => console.log("  *", l));
 }
 
+function describeTurns(match: Match): string {
+  const turns = (team: Team) =>
+    team.players
+      .filter((p) => p.playerHaveTurn)
+      .map((p) => p.position)
+      .join("") || "-";
+  const active = [...match.teamA.players, ...match.teamB.players].find(
+    (p) => p.playerActive,
+  );
+  return (
+    `turnos A:[${turns(match.teamA)}] B:[${turns(match.teamB)}]` +
+    ` | activo: ${active ? `${active.team}-${active.position}` : "ninguno"}` +
+    ` | en espera: [${match.waitingPlayers.map((p) => `${p.team}-${p.position}`).join(", ")}]` +
+    ` | teamTurn: ${match.teamTurn}`
+  );
+}
+
+function checkInvariants(match: Match): void {
+  const all = [...match.teamA.players, ...match.teamB.players];
+
+  // 1. 1 active player at most
+  const actives = all.filter((p) => p.playerActive);
+  if (actives.length > 1) {
+    throw new Error(
+      `There are ${actives.length} active players at the same time: ${actives.map((p) => `${p.team}-${p.position}`).join(", ")}`,
+    );
+  }
+
+  // 2. No one shares a square, and all are within the board
+  const rows = match.gameboard.length;
+  const cols = match.gameboard[0].length;
+  const seen = new Map<string, string>();
+  const expected = match.gameboard.map((row) => row.map(() => 0));
+  for (const p of all) {
+    const name = `${p.team}-${p.position}`;
+    if (
+      p.ubicationX < 1 ||
+      p.ubicationX > cols ||
+      p.ubicationY < 1 ||
+      p.ubicationY > rows
+    ) {
+      throw new Error(
+        `${name} is out of the gameboard at (${p.ubicationX}, ${p.ubicationY})`,
+      );
+    }
+    const key = `${p.ubicationX},${p.ubicationY}`;
+    if (seen.has(key)) {
+      throw new Error(
+        `${name} and ${seen.get(key)} are on the same tile (${key})`,
+      );
+    }
+    seen.set(key, name);
+    expected[p.ubicationY - 1][p.ubicationX - 1] = p.team === "TeamA" ? 1 : 2;
+  }
+
+  // 3. The board does not matches the players' positions
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (match.gameboard[y][x] !== expected[y][x]) {
+        throw new Error(
+          `Gameboard desincronized in (${x + 1}, ${y + 1}): board=${match.gameboard[y][x]}, expected=${expected[y][x]}`,
+        );
+      }
+    }
+  }
+
+  // 4. No players repeated in waitingPlayers
+  const waitingNames = match.waitingPlayers.map(
+    (p) => `${p.team}-${p.position}`,
+  );
+  const repeated = waitingNames.filter((n, i) => waitingNames.indexOf(n) !== i);
+  if (repeated.length > 0) {
+    throw new Error(
+      `waitingPlayers have repeated players: ${[...new Set(repeated)].join(", ")}`,
+    );
+  }
+
+  // 5. No active player, there must be someone to wait for: some team with selection turn and pending players (with turn and not selected)
+  if (actives.length === 0) {
+    const selecting = [match.teamA, match.teamB].filter((t) => t.teamTurn);
+    if (selecting.length === 0) {
+      throw new Error(
+        "Match stuck: there are no active players and no team has the turn to select",
+      );
+    }
+    for (const t of selecting) {
+      if (!t.players.some((p) => p.playerHaveTurn && !p.playerSelected)) {
+        throw new Error(
+          `Match stuck: ${t.name} must select but has no pending players`,
+        );
+      }
+    }
+  }
+}
+
 console.log("\n===== RESUME =====");
 console.log("Steps:", steps);
 console.log("Querter:", match.quarter, "| Time:", match.timeLeft);
@@ -221,6 +320,8 @@ console.log("Game over:", match.gameOver);
 console.log("Narration inputs:", match.narration.length);
 
 if (problem) {
+  console.log("\nTurns BEFORE last command:\n  ", before);
+  console.log("Turns AFTER:\n  ", describeTurns(match));
   dumpState(match);
   console.log(`\nTo repeat match: SEED=${SEED} npm run play -w server`);
 

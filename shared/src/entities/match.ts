@@ -426,15 +426,21 @@ export class Match {
     // Nobody reacts to this action
     if (closeWaitingPlayers.length === 0) return;
 
-    // Only the ones that are not already in the waiting list are added
-    const newWaitingPlayers = closeWaitingPlayers.filter(
-      (p) => !this.waitingPlayers.some((w) => isSamePlayer(w, p)),
-    );
-
     // The selected player of the opposite team must be the next active player
     // after all the waiting players have acted, so he always goes last
     const oppositeTeamSelectedPlayer = this.getSelectedPlayers().find(
       (p) => p && p.team !== activePlayer.team,
+    );
+
+    // Only the ones that are not already in the waiting list are added.
+    // The selected player is excluded here because he is added at the end.
+    const newWaitingPlayers = closeWaitingPlayers.filter(
+      (p) =>
+        !this.waitingPlayers.some((w) => isSamePlayer(w, p)) &&
+        !(
+          oppositeTeamSelectedPlayer &&
+          isSamePlayer(p, oppositeTeamSelectedPlayer)
+        ),
     );
 
     if (oppositeTeamSelectedPlayer) {

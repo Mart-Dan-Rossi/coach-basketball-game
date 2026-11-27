@@ -1,0 +1,95 @@
+
+> server@1.0.0 play
+> tsx src/scripts/play.ts
+
+SEED: 1
+
+===== RESUME =====
+Steps: 102
+Querter: 1 | Time: { minutes: 5, seconds: 57 }
+Score A-B: 0 - 0
+Game over: false
+Narration inputs: 53
+
+----- MATCH STATE -----
+match.teamTurn: TeamB
+
+TeamA: teamTurn=false teamTurnLeft=true
+┌─────────┬─────┬────┬────┬──────────┬──────────────┬──────────┬────────┬───────┬────┬──────────────────┐
+│ (index) │ pos │ x  │ y  │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap │ last             │
+├─────────┼─────┼────┼────┼──────────┼──────────────┼──────────┼────────┼───────┼────┼──────────────────┤
+│ 0       │ '1' │ 8  │ 13 │ true     │ true         │ false    │ false  │ false │ 3  │ 'pass'           │
+│ 1       │ '2' │ 8  │ 9  │ true     │ true         │ false    │ false  │ false │ 3  │ 'move'           │
+│ 2       │ '3' │ 2  │ 12 │ true     │ true         │ false    │ false  │ false │ 2  │ 'withoutTheBall' │
+│ 3       │ '4' │ 14 │ 0  │ true     │ true         │ false    │ false  │ false │ 3  │ 'move'           │
+│ 4       │ '5' │ 3  │ 9  │ true     │ true         │ false    │ false  │ false │ 3  │ 'move'           │
+└─────────┴─────┴────┴────┴──────────┴──────────────┴──────────┴────────┴───────┴────┴──────────────────┘
+
+TeamB: teamTurn=false teamTurnLeft=true
+┌─────────┬─────┬────┬────┬──────────┬──────────────┬──────────┬────────┬───────┬────┬───────────────────┐
+│ (index) │ pos │ x  │ y  │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap │ last              │
+├─────────┼─────┼────┼────┼──────────┼──────────────┼──────────┼────────┼───────┼────┼───────────────────┤
+│ 0       │ '1' │ 9  │ 13 │ true     │ true         │ false    │ false  │ false │ 2  │ 'withCaution'     │
+│ 1       │ '2' │ 9  │ 9  │ true     │ true         │ false    │ false  │ false │ 2  │ ''                │
+│ 2       │ '3' │ 2  │ 13 │ true     │ true         │ false    │ false  │ false │ 3  │ 'move'            │
+│ 3       │ '4' │ 14 │ 15 │ true     │ true         │ false    │ false  │ true  │ 3  │ 'passingOutbands' │
+│ 4       │ '5' │ 3  │ 10 │ true     │ true         │ false    │ false  │ false │ 2  │ 'move'            │
+└─────────┴─────┴────┴────┴──────────┴──────────────┴──────────┴────────┴───────┴────┴───────────────────┘
+waitingPlayers: [ 'TeamB-1', 'TeamB-5', 'TeamB-5' ]
+shotClock: 14 | passingFromOutbands: true
+
+Tablero: 15 filas x 28 columnas
+
+Last 8 narration lines (newst first):
+  *  of team TeamA gets 530.00 pass points
+  * The total defensive points are 329.89
+  *  (Defender) gets 43.61 defensive points
+  *  (Defender) gets 47.11 defensive points
+  *  (Defender) gets 239.17 defensive points
+  * It's now TeamB turn.
+  * The SF of TeamB is now the active player.
+  * It's now TeamB turn.
+
+To repeat match: SEED=1 npm run play -w server
+
+!!! PROBLEM: Cannot set properties of undefined (setting '13')
+TypeError: Cannot set properties of undefined (setting '13')
+    at file:///D:/Programacion/Mios/Coach-B-G-Root/shared/dist/entities/match.js:1356:46
+    at Array.forEach (<anonymous>)
+    at file:///D:/Programacion/Mios/Coach-B-G-Root/shared/dist/entities/match.js:1355:18
+    at Array.forEach (<anonymous>)
+    at Match.movePlayersToOutOfBandsPositions (file:///D:/Programacion/Mios/Coach-B-G-Root/shared/dist/entities/match.js:1353:27)
+    at Match.handleViolation (file:///D:/Programacion/Mios/Coach-B-G-Root/shared/dist/entities/match.js:1189:14)
+    at Match.handlePassAction (file:///D:/Programacion/Mios/Coach-B-G-Root/shared/dist/entities/match.js:485:22)
+    at Match.passBall (file:///D:/Programacion/Mios/Coach-B-G-Root/shared/dist/entities/match.js:126:14)
+    at Object.run (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:88:23)
+    at playOneStep (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:133:10)
+
+Last commands (The last one is the one that fails):
+  - TeamA-3 shoots
+  - TeamA selecciona 3
+  - TeamB selecciona 4
+  - TeamA-3 waits (withoutTheBall)
+  - TeamB-4 move (1,0)
+  - TeamB-4 end turn
+  - TeamB selecciona 3
+  - TeamA selecciona 2
+  - TeamA-2 move (0,-1)
+  - TeamA-2 move (0,1)
+  - TeamA-2 end turn
+  - TeamB-3 move (1,0)
+  - TeamB-3 move (1,0)
+  - TeamB-3 move (0,-1)
+  - TeamB-3 end turn
+  - TeamB selecciona 5
+  - TeamA selecciona 1
+  - TeamA-1 dribbling (1,0)
+  - TeamA-1 dribbling (1,1)
+  - TeamA-1 pasa a 3
+npm error Lifecycle script `play` failed with error:
+npm error code 1
+npm error path D:\Programacion\Mios\Coach-B-G-Root\server
+npm error workspace server@1.0.0
+npm error location D:\Programacion\Mios\Coach-B-G-Root\server
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c tsx src/scripts/play.ts

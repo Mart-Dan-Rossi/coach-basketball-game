@@ -154,7 +154,13 @@ export class Match {
     for (const team of [this.teamA, this.teamB]) {
       const teamNumber = team.name === "TeamA" ? 1 : 2;
       for (const p of team.players) {
-        this.gameboard[p.ubicationY - 1][p.ubicationX - 1] = teamNumber;
+        const row = this.gameboard[p.ubicationY - 1];
+        if (!row || p.ubicationX < 1 || p.ubicationX > row.length) {
+          throw new Error(
+            `Player ${p.team}-${p.position} is out of the board at (${p.ubicationX}, ${p.ubicationY})`,
+          );
+        }
+        row[p.ubicationX - 1] = teamNumber;
       }
     }
   }
@@ -2014,7 +2020,7 @@ export class Match {
           p.setLastAction("passingOutbands");
           p.setHaveBall(true);
 
-          if (isInBackHalfCourt(p.name === "TeamA", p.team, p.ubicationX)) {
+          if (isInBackHalfCourt(p.team === "TeamA", p.team, p.ubicationX)) {
             this.haveCrossedHalfCourt = false;
           } else {
             this.haveCrossedHalfCourt = true;

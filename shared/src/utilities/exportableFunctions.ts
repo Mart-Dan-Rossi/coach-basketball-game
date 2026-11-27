@@ -2172,27 +2172,30 @@ export function getNewTeamsPositions(
     (!atackingTeamKeepsPosetion && defenderTeam.name === "TeamA");
 
   //If it's in top or bottom sideline
-  if (closerOutOfBandsCoords[1] === 1 || closerOutOfBandsCoords[1] === 15) {
+  if (
+    closerOutOfBandsCoords[1] === 1 ||
+    closerOutOfBandsCoords[1] === boardYDimentions
+  ) {
+    const isBottomSideline = closerOutOfBandsCoords[1] === boardYDimentions;
+
+    // Las funciones de posiciones están escritas para la banda SUPERIOR.
+    // En la inferior se calcula como si fuera la superior y después se espeja todo.
+    const ref: Coordinate = isBottomSideline
+      ? mirrorCoordinateOnY(closerOutOfBandsCoords)
+      : closerOutOfBandsCoords;
+
     if (ballIsInLeftSide) {
       //And the team atacking is atacking to the left (is TeamB)
       if (!isTeamABall) {
         teamANewPositions =
-          getTeamAPositionWhenOutboundsOnTopLeftSideWithTeamBAtacking(
-            closerOutOfBandsCoords,
-          );
-
+          getTeamAPositionWhenOutboundsOnTopLeftSideWithTeamBAtacking(ref);
         teamBNewPositions =
-          getTeamBPositionWhenOutboundsOnTopLeftSideWithTeamBAtacking(
-            closerOutOfBandsCoords,
-          );
+          getTeamBPositionWhenOutboundsOnTopLeftSideWithTeamBAtacking(ref);
 
         //And the team atacking is atacking to the right (is TeamA)
       } else {
         teamANewPositions =
-          getTeamAPositionWhenOutboundsOnTopLeftSideWithTeamAAtacking(
-            closerOutOfBandsCoords,
-          );
-
+          getTeamAPositionWhenOutboundsOnTopLeftSideWithTeamAAtacking(ref);
         teamBNewPositions =
           getTeamBPositionWhenOutboundsOnTopLeftSideWithTeamAAtacking();
       }
@@ -2202,42 +2205,22 @@ export function getNewTeamsPositions(
       if (!isTeamABall) {
         teamANewPositions =
           getTeamAPositionWhenOutboundsOnTopRightSideWithTeamBAtacking();
-
         teamBNewPositions =
-          getTeamBPositionWhenOutboundsOnTopRightSideWithTeamBAtacking(
-            closerOutOfBandsCoords,
-          );
+          getTeamBPositionWhenOutboundsOnTopRightSideWithTeamBAtacking(ref);
 
         //And the team atacking is atacking to the right (is TeamA)
       } else {
         teamANewPositions =
-          getTeamAPositionWhenOutboundsOnTopRightSideWithTeamAAtacking(
-            closerOutOfBandsCoords,
-          );
-
+          getTeamAPositionWhenOutboundsOnTopRightSideWithTeamAAtacking(ref);
         teamBNewPositions =
-          getTeamBPositionWhenOutboundsOnTopRightSideWithTeamAAtacking(
-            closerOutOfBandsCoords,
-          );
+          getTeamBPositionWhenOutboundsOnTopRightSideWithTeamAAtacking(ref);
       }
     }
 
-    //If it's in bottom sideline
-    if (closerOutOfBandsCoords[1] === 15) {
-      teamANewPositions = teamANewPositions.map((coord) => {
-        if (coord === closerOutOfBandsCoords) {
-          return coord;
-        }
-
-        return mirrorCoordinateOnY(coord);
-      });
-      teamBNewPositions = teamBNewPositions.map((coord) => {
-        if (coord === closerOutOfBandsCoords) {
-          return coord;
-        }
-
-        return mirrorCoordinateOnY(coord);
-      });
+    //If it's in bottom sideline, mirror EVERYTHING (the thrower included)
+    if (isBottomSideline) {
+      teamANewPositions = teamANewPositions.map((c) => mirrorCoordinateOnY(c));
+      teamBNewPositions = teamBNewPositions.map((c) => mirrorCoordinateOnY(c));
     }
     //If it's in left of right sideline
   } else {

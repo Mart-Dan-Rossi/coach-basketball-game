@@ -145,6 +145,8 @@ match.start();
 const recent: string[] = [];
 let steps = 0;
 let before = describeTurns(match);
+let positionsBefore = "";
+let narrationBefore = 0;
 let stepsWithoutClock = 0;
 let lastClock = "";
 let problem: string | null = null;
@@ -152,6 +154,8 @@ let problem: string | null = null;
 try {
   while (!match.gameOver && steps < MAX_STEPS) {
     before = describeTurns(match);
+    positionsBefore = describePositions(match);
+    narrationBefore = match.narration.length;
     playOneStep(match, recent);
     checkInvariants(match);
     steps++;
@@ -210,6 +214,15 @@ function dumpState(match: Match): void {
   );
   console.log("\nLast 8 narration lines (newst first):");
   match.narration.slice(0, 8).forEach((l) => console.log("  *", l));
+}
+
+function describePositions(match: Match): string {
+  return [...match.teamA.players, ...match.teamB.players]
+    .map(
+      (p) =>
+        `${p.team === "TeamA" ? "A" : "B"}${p.position}(${p.ubicationX},${p.ubicationY})${p.haveBall ? "*" : ""}`,
+    )
+    .join(" ");
 }
 
 function describeTurns(match: Match): string {
@@ -322,6 +335,19 @@ console.log("Narration inputs:", match.narration.length);
 if (problem) {
   console.log("\nTurns BEFORE last command:\n  ", before);
   console.log("Turns AFTER:\n  ", describeTurns(match));
+  console.log(
+    "\nPositions BEFORE the last command (* = has the ball):\n  ",
+    positionsBefore,
+  );
+  console.log("Positions AFTER:\n  ", describePositions(match));
+
+  const addedLines = match.narration.length - narrationBefore;
+  console.log(
+    `\nNarration added by the last command (${addedLines} lines, newest first):`,
+  );
+  match.narration
+    .slice(0, addedLines)
+    .forEach((line) => console.log("  *", line));
   dumpState(match);
   console.log(`\nTo repeat match: SEED=${SEED} npm run play -w server`);
 

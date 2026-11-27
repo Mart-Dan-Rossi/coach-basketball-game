@@ -206,7 +206,7 @@ function dumpState(match: Match): void {
     match.passingFromOutbands,
   );
   console.log(
-    `\nTablero: ${match.gameboard.length} filas x ${match.gameboard[0]?.length} columnas`,
+    `\nBoard: ${match.gameboard.length} rows x ${match.gameboard[0]?.length} columns`,
   );
   console.log("\nLast 8 narration lines (newst first):");
   match.narration.slice(0, 8).forEach((l) => console.log("  *", l));
@@ -222,9 +222,9 @@ function describeTurns(match: Match): string {
     (p) => p.playerActive,
   );
   return (
-    `turnos A:[${turns(match.teamA)}] B:[${turns(match.teamB)}]` +
-    ` | activo: ${active ? `${active.team}-${active.position}` : "ninguno"}` +
-    ` | en espera: [${match.waitingPlayers.map((p) => `${p.team}-${p.position}`).join(", ")}]` +
+    `turns A:[${turns(match.teamA)}] B:[${turns(match.teamB)}]` +
+    ` | active: ${active ? `${active.team}-${active.position}` : "none"}` +
+    ` | waiting: [${match.waitingPlayers.map((p) => `${p.team}-${p.position}`).join(", ")}]` +
     ` | teamTurn: ${match.teamTurn}`
   );
 }

@@ -2136,23 +2136,21 @@ export class Match {
           this.teamA.doesPlayersHaveMovement() ||
           this.teamB.doesPlayersHaveMovement()
         ) {
-          if (this.teamA.doesPlayersHaveMovement()) {
-            this.teamA.setTeamTurnLeft(true);
-          }
+          // A team only keeps its selection turn if it still has players left
+          this.teamA.setTeamTurnLeft(this.teamA.doesPlayersHaveMovement());
+          this.teamB.setTeamTurnLeft(this.teamB.doesPlayersHaveMovement());
 
-          if (this.teamB.doesPlayersHaveMovement()) {
-            this.teamB.setTeamTurnLeft(true);
-          }
+          // The defending team selects first, but only if it has players left.
+          // Otherwise the attacking team (which must have some) selects alone.
+          const defendingTeam = teamAIsAtacking ? this.teamB : this.teamA;
+          const attackingTeam = teamAIsAtacking ? this.teamA : this.teamB;
+          const firstToSelect = defendingTeam.doesPlayersHaveMovement()
+            ? defendingTeam
+            : attackingTeam;
 
-          if (teamAIsAtacking) {
-            this.setTeamTurn("TeamB");
-            this.teamB.setTeamTurn(true);
-            this.log(`It's now ${this.teamB.name} turn.`);
-          } else {
-            this.setTeamTurn("TeamA");
-            this.teamA.setTeamTurn(true);
-            this.log(`It's now ${this.teamA.name} turn.`);
-          }
+          this.setTeamTurn(firstToSelect.name);
+          firstToSelect.setTeamTurn(true);
+          this.log(`It's now ${firstToSelect.name} turn.`);
         } else {
           if (this.passingFromOutbands) {
             if (this.secondsPassingFromOutbands >= 5) {

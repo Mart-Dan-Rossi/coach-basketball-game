@@ -5,86 +5,87 @@
 SEED: 1
 
 ===== RESUME =====
-Steps: 18
-Querter: 1 | Time: { minutes: 5, seconds: 59 }
+Steps: 108
+Querter: 1 | Time: { minutes: 5, seconds: 57 }
 Score A-B: 0 - 0
 Game over: false
-Narration inputs: 10
+Narration inputs: 60
 
 Turns BEFORE last command:
-   turnos A:[235] B:[124] | activo: TeamB-1 | en espera: [TeamA-1, TeamA-5] | teamTurn: TeamB
+   turnos A:[34] B:[-] | activo: TeamA-3 | en espera: [] | teamTurn: TeamA
 Turns AFTER:
-   turnos A:[235] B:[124] | activo: TeamB-1 | en espera: [TeamA-1, TeamA-5, TeamA-5] | teamTurn: TeamB
+   turnos A:[4] B:[-] | activo: ninguno | en espera: [] | teamTurn: TeamB
 
 ----- MATCH STATE -----
 match.teamTurn: TeamB
 
-TeamA: teamTurn=false teamTurnLeft=false
-┌─────────┬─────┬────┬────┬──────────┬──────────────┬──────────┬────────┬───────┬─────┬───────────────────────────┐
-│ (index) │ pos │ x  │ y  │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap  │ last                      │
-├─────────┼─────┼────┼────┼──────────┼──────────────┼──────────┼────────┼───────┼─────┼───────────────────────────┤
-│ 0       │ '1' │ 14 │ 1  │ false    │ false        │ false    │ false  │ true  │ 1.5 │ 'tripleThreat'            │
-│ 1       │ '2' │ 13 │ 5  │ true     │ true         │ false    │ false  │ false │ 3   │ "Haven't do anithing yet" │
-│ 2       │ '3' │ 13 │ 9  │ true     │ true         │ false    │ false  │ false │ 3   │ "Haven't do anithing yet" │
-│ 3       │ '4' │ 11 │ 15 │ false    │ false        │ false    │ false  │ false │ 0   │ 'move'                    │
-│ 4       │ '5' │ 14 │ 8  │ true     │ true         │ true     │ false  │ false │ 3   │ "Haven't do anithing yet" │
-└─────────┴─────┴────┴────┴──────────┴──────────────┴──────────┴────────┴───────┴─────┴───────────────────────────┘
+TeamA: teamTurn=false teamTurnLeft=true
+┌─────────┬─────┬────┬────┬──────────┬──────────────┬──────────┬────────┬───────┬────┬───────────────────────┐
+│ (index) │ pos │ x  │ y  │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap │ last                  │
+├─────────┼─────┼────┼────┼──────────┼──────────────┼──────────┼────────┼───────┼────┼───────────────────────┤
+│ 0       │ '1' │ 14 │ 5  │ false    │ false        │ false    │ false  │ true  │ 0  │ 'move'                │
+│ 1       │ '2' │ 12 │ 5  │ false    │ false        │ false    │ false  │ false │ 0  │ 'move'                │
+│ 2       │ '3' │ 12 │ 8  │ false    │ false        │ false    │ false  │ false │ 0  │ 'withoutTheBall'      │
+│ 3       │ '4' │ 10 │ 15 │ true     │ true         │ false    │ false  │ false │ 3  │ 'withoutTheBall'      │
+│ 4       │ '5' │ 14 │ 9  │ false    │ false        │ false    │ false  │ false │ 0  │ 'overwhelmingWaiting' │
+└─────────┴─────┴────┴────┴──────────┴──────────────┴──────────┴────────┴───────┴────┴───────────────────────┘
 
-TeamB: teamTurn=false teamTurnLeft=false
-┌─────────┬─────┬────┬────┬──────────┬──────────────┬──────────┬────────┬───────┬────┬───────────────────────────┐
-│ (index) │ pos │ x  │ y  │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap │ last                      │
-├─────────┼─────┼────┼────┼──────────┼──────────────┼──────────┼────────┼───────┼────┼───────────────────────────┤
-│ 0       │ '1' │ 16 │ 2  │ true     │ true         │ false    │ true   │ false │ 0  │ 'move'                    │
-│ 1       │ '2' │ 16 │ 6  │ true     │ true         │ false    │ false  │ false │ 3  │ "Haven't do anithing yet" │
-│ 2       │ '3' │ 15 │ 12 │ false    │ false        │ false    │ false  │ false │ 0  │ 'withCaution'             │
-│ 3       │ '4' │ 16 │ 15 │ true     │ true         │ false    │ false  │ false │ 3  │ "Haven't do anithing yet" │
-│ 4       │ '5' │ 16 │ 7  │ false    │ false        │ false    │ false  │ false │ 0  │ 'withCaution'             │
-└─────────┴─────┴────┴────┴──────────┴──────────────┴──────────┴────────┴───────┴────┴───────────────────────────┘
-waitingPlayers: [ 'TeamA-1', 'TeamA-5', 'TeamA-5' ]
-shotClock: 23 | passingFromOutbands: false
+TeamB: teamTurn=true teamTurnLeft=false
+┌─────────┬─────┬────┬────┬──────────┬──────────────┬──────────┬────────┬───────┬────┬────────┐
+│ (index) │ pos │ x  │ y  │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap │ last   │
+├─────────┼─────┼────┼────┼──────────┼──────────────┼──────────┼────────┼───────┼────┼────────┤
+│ 0       │ '1' │ 16 │ 3  │ false    │ false        │ false    │ false  │ false │ 0  │ 'move' │
+│ 1       │ '2' │ 15 │ 5  │ false    │ false        │ false    │ false  │ false │ 0  │ 'move' │
+│ 2       │ '3' │ 13 │ 10 │ false    │ false        │ false    │ false  │ false │ 0  │ 'move' │
+│ 3       │ '4' │ 16 │ 13 │ false    │ false        │ false    │ false  │ false │ 0  │ 'move' │
+│ 4       │ '5' │ 16 │ 10 │ false    │ false        │ false    │ false  │ false │ 0  │ 'move' │
+└─────────┴─────┴────┴────┴──────────┴──────────────┴──────────┴────────┴───────┴────┴────────┘
+waitingPlayers: []
+shotClock: 14 | passingFromOutbands: false
 
 Tablero: 15 filas x 28 columnas
 
 Last 8 narration lines (newst first):
   * It's now TeamB turn.
-  * The C of TeamB is now waiting with caution.
+  * The SF of TeamA is now waiting without the ball.
+  * The SF of TeamA is now the active player.
+  * The SG of TeamB, reach for the ball but he doesn't gets it
+  * The G of team A, reach for the ball and gets it!
+  * It's now TeamA turn.
   * The C of TeamB is now the active player.
-  * It's now TeamB turn.
-  * The SF of TeamB is now waiting with caution.
-  * The SF of TeamB is now the active player.
-  * The G of TeamA is now doing a triple threat.
-  * TeamA won the jump. Now  have the ball.
+  * It's now TeamA turn.
 
 To repeat match: SEED=1 npm run play -w server
 
-!!! PROBLEM: waitingPlayers have repeated players: TeamA-5
-Error: waitingPlayers have repeated players: TeamA-5
-    at checkInvariants (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:287:11)
+!!! PROBLEM: Match stuck: TeamB must select but has no pending players
+Error: Match stuck: TeamB must select but has no pending players
+    at checkInvariants (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:302:15)
     at <anonymous> (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:156:5)
     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)
 
 Last commands (The last one is the one that fails):
-  - TeamB selects 3
-  - TeamA selects 1
-  - TeamA-1 dribbling (1,0)
-  - TeamA-1 waits (tripleThreat)
-  - TeamB-3 move (0,1)
-  - TeamB-3 move (-1,1)
-  - TeamB-3 waits (withCaution)
+  - TeamA-5 move (0,1)
+  - TeamA-5 waits (overwhelmingWaiting)
+  - TeamB-3 move (-1,-1)
+  - TeamB-3 end turn
+  - TeamA selects 2
   - TeamB selects 5
-  - TeamA selects 4
-  - TeamA-4 move (-1,0)
-  - TeamA-4 move (-1,0)
-  - TeamA-4 move (0,1)
-  - TeamA-4 end turn
-  - TeamB-5 move (1,-1)
-  - TeamB-5 waits (withCaution)
-  - TeamB selects 1
-  - TeamA selects 5
-  - TeamB-1 move (-1,1)
-  - TeamB-1 move (1,-1)
+  - TeamA-2 move (-1,-1)
+  - TeamA-2 move (1,1)
+  - TeamA-2 end turn
+  - TeamB-5 move (1,1)
+  - TeamB-5 move (0,1)
+  - TeamB-5 end turn
+  - TeamA selects 3
+  - TeamB selects 2
+  - TeamB-2 dribbling (0,-1)
+  - TeamB-2 move (0,-1)
+  - TeamB-2 attemps steal
+  - TeamB-2 end turn
+  - TeamA-3 move (-1,-1)
+  - TeamA-3 waits (withoutTheBall)
 npm error Lifecycle script `play` failed with error:
 npm error code 1
 npm error path D:\Programacion\Mios\Coach-B-G-Root\server

@@ -361,87 +361,85 @@ export class Match {
   }
 
   addWaitingPlayersClose(isOnMove?: boolean): void {
-    let activePlayer = this.getActivePlayer();
-    let newWaitingPlayers = [] as Player[];
+    const activePlayer = this.getActivePlayer();
 
-    if (activePlayer) {
-      if (activePlayer.team == "TeamA") {
-        this.searchForWaitingPlayersClose(this.teamB, !isOnMove);
-      } else if (activePlayer.team == "TeamB") {
-        this.searchForWaitingPlayersClose(this.teamA, !isOnMove);
-      }
-
-      this.waitingPlayers.push(...newWaitingPlayers);
-    } else {
-      console.error("activePlayer not found in addWaitingPlayersClose");
+    if (!activePlayer) {
       throw new Error(
         "Error: activePlayer not found in addWaitingPlayersClose",
       );
     }
+
+    const oppositeTeam =
+      activePlayer.team === "TeamA" ? this.teamB : this.teamA;
+    this.searchForWaitingPlayersClose(oppositeTeam, !isOnMove);
   }
 
   searchForWaitingPlayersClose(
-    opositeTeam: Team,
+    oppositeTeam: Team,
     shouldSetTeamTurn?: boolean,
   ): void {
-    let activePlayer = this.getActivePlayer();
-    let selectedPlayers = this.getSelectedPlayers();
-    let previousWaitingPlayers = [...this.waitingPlayers];
-    let newWaitingPlayers = [] as Player[];
+    const activePlayer = this.getActivePlayer();
 
-    if (activePlayer) {
-      for (let i = -2; i < 3; i++) {
-        for (let j = -2; j < 3; j++) {
-          let playerInThisUbication = opositeTeam.returnPlayerInThisPosition([
-            activePlayer.ubicationX + i,
-            activePlayer.ubicationY + j,
-          ]);
-
-          if (
-            playerInThisUbication &&
-            (playerInThisUbication.lastAction == "withCaution" ||
-              playerInThisUbication.lastAction == "tripleThreat")
-          ) {
-            //If the player is not in the waiting players list and is in a waiting stance then i add him to the waiting players list
-            let playersInWaitingList = previousWaitingPlayers.find(
-              (player) =>
-                player.team == playerInThisUbication!.team &&
-                player.position == playerInThisUbication!.position,
-            );
-
-            if (!playersInWaitingList) {
-              newWaitingPlayers.push(playerInThisUbication!);
-            }
-
-            let opositeTeamSelectedPlayer = selectedPlayers.find(
-              (player) => player && player.team != activePlayer!.team,
-            );
-
-            //If exists, the selected player of the oposite team is added to the waiting players list so he can be the next active player after the waiting players do they actions
-            if (opositeTeamSelectedPlayer) {
-              newWaitingPlayers.push(opositeTeamSelectedPlayer);
-            }
-
-            if (newWaitingPlayers.length > 0) {
-              this.waitingPlayers = [
-                ...this.waitingPlayers,
-                ...newWaitingPlayers,
-              ];
-            }
-
-            if (opositeTeamSelectedPlayer || newWaitingPlayers.length > 0) {
-              if (shouldSetTeamTurn) {
-                opositeTeam.setTeamTurn(true);
-              }
-            }
-          }
-        }
-      }
-    } else {
-      console.error("activePlayer not found in searchForWaitingPlayersClose");
+    if (!activePlayer) {
       throw new Error(
         "Error: activePlayer not found in searchForWaitingPlayersClose",
       );
+    }
+
+    const isSamePlayer = (a: Player, b: Player): boolean =>
+      a.team === b.team && a.position === b.position;
+
+    // Players of the opposite team that are close and in a waiting stance
+    const closeWaitingPlayers: Player[] = [];
+
+    for (let i = -2; i < 3; i++) {
+      for (let j = -2; j < 3; j++) {
+        const playerInThisUbication = oppositeTeam.returnPlayerInThisPosition([
+          activePlayer.ubicationX + i,
+          activePlayer.ubicationY + j,
+        ]);
+
+        if (
+          playerInThisUbication &&
+          (playerInThisUbication.lastAction == "withCaution" ||
+            playerInThisUbication.lastAction == "tripleThreat")
+        ) {
+          closeWaitingPlayers.push(playerInThisUbication);
+        }
+      }
+    }
+
+    // Nobody reacts to this action
+    if (closeWaitingPlayers.length === 0) return;
+
+    // Only the ones that are not already in the waiting list are added
+    const newWaitingPlayers = closeWaitingPlayers.filter(
+      (p) => !this.waitingPlayers.some((w) => isSamePlayer(w, p)),
+    );
+
+    // The selected player of the opposite team must be the next active player
+    // after all the waiting players have acted, so he always goes last
+    const oppositeTeamSelectedPlayer = this.getSelectedPlayers().find(
+      (p) => p && p.team !== activePlayer.team,
+    );
+
+    if (oppositeTeamSelectedPlayer) {
+      this.waitingPlayers = this.waitingPlayers.filter(
+        (w) => !isSamePlayer(w, oppositeTeamSelectedPlayer),
+      );
+    }
+
+    this.waitingPlayers.push(...newWaitingPlayers);
+
+    if (oppositeTeamSelectedPlayer) {
+      this.waitingPlayers.push(oppositeTeamSelectedPlayer);
+    }
+
+    if (
+      shouldSetTeamTurn &&
+      (oppositeTeamSelectedPlayer || newWaitingPlayers.length > 0)
+    ) {
+      oppositeTeam.setTeamTurn(true);
     }
   }
 

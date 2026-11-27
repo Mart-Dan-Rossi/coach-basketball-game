@@ -170,35 +170,49 @@ export class Match {
     const otherTeam = this.teamOf(side === "TeamA" ? "TeamB" : "TeamA");
 
     if (!team.teamTurn) throw new Error("It's not your team's turn to select");
-    if (team.isAnyPlayerSelected())
+    if (team.isAnyPlayerSelected()) {
       throw new Error("You already selected a player");
+    }
 
     const player = team.players.find((p) => p.position === position);
     if (!player) throw new Error("Player not found");
     if (!player.playerHaveTurn) throw new Error("That player has no turn left");
 
+    let activePlayer: Player | undefined;
+
+    if (!otherTeam.teamTurnLeft) {
+      const selectedA =
+        side === "TeamA" ? player : this.teamA.returnSelectedPlayer();
+      const selectedB =
+        side === "TeamB" ? player : this.teamB.returnSelectedPlayer();
+
+      activePlayer =
+        selectedA && selectedB
+          ? compareIniciatives(
+              selectedA,
+              selectedB,
+              !!this.teamA.getPlayerWithBall(),
+            )
+          : player;
+    }
+
     player.setPlayerSelected(true);
     team.setTeamTurn(false);
     team.setTeamTurnLeft(false);
 
-    if (otherTeam.teamTurnLeft) {
+    if (!activePlayer) {
       otherTeam.setTeamTurn(true);
       return;
     }
 
-    const selectedA = this.teamA.returnSelectedPlayer();
-    const selectedB = this.teamB.returnSelectedPlayer();
-    if (!selectedA || !selectedB) {
-      throw new Error("At least 1 selected player was not found");
-    }
+    activePlayer.setActivePlayer(true);
+    activePlayer.setPlayerSelected(false);
 
-    const active = compareIniciatives(
-      selectedA,
-      selectedB,
-      !!this.teamA.getPlayerWithBall(),
-    );
-    active.setActivePlayer(true);
-    active.setPlayerSelected(false);
+    if (activePlayer === player && !otherTeam.isAnyPlayerSelected()) {
+      this.log(
+        `The ${playerPositionDetection(player.position)} of ${player.team} is now the active player.`,
+      );
+    }
   }
 
   stealAttempt(side: Side): void {

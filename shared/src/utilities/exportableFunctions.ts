@@ -2181,9 +2181,7 @@ export function getNewTeamsPositions(
     closerOutOfBandsCoords[1] === boardYDimentions
   ) {
     const isBottomSideline = closerOutOfBandsCoords[1] === boardYDimentions;
-
-    // Las funciones de posiciones están escritas para la banda SUPERIOR.
-    // En la inferior se calcula como si fuera la superior y después se espeja todo.
+    
     const ref: Coordinate = isBottomSideline
       ? mirrorCoordinateOnY(closerOutOfBandsCoords)
       : closerOutOfBandsCoords;

@@ -5,127 +5,128 @@
 SEED: 1
 
 ===== RESUME =====
-Steps: 1157
-Querter: 1 | Time: { minutes: 5, seconds: 38 }
+Steps: 1988
+Querter: 1 | Time: { minutes: 5, seconds: 18 }
 Score A-B: 0 - 0
 Game over: false
-Narration inputs: 636
+Narration inputs: 1026
 
 Last steps with the state AFTER each one (oldest first):
-  - TeamA-1 waits (withCaution)
-      -> turns A:[245] B:[2345] | selected A:[-] B:[-] | active: TeamB-5 | waiting: [] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: true resets: 15 ftLeft: 0
-      narration: The G of TeamA is now waiting with caution. / The C of TeamB is now the active player.
-  - TeamB-5 move (1,0)
-      -> turns A:[245] B:[2345] | selected A:[-] B:[-] | active: TeamB-5 | waiting: [] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: true resets: 15 ftLeft: 0
-      narration: (none)
-  - TeamB-5 move (-1,1)
-      -> turns A:[245] B:[2345] | selected A:[-] B:[-] | active: TeamB-5 | waiting: [] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: true resets: 15 ftLeft: 0
-      narration: (none)
-  - TeamB-5 end turn
-      -> turns A:[245] B:[234] | selected A:[-] B:[-] | active: none | waiting: [] | teamTurn A:true B:false | shot pending: false shooters: [] | outbounds: true resets: 15 ftLeft: 0
-      narration: It's now TeamA turn.
   - TeamA selects 4
-      -> turns A:[245] B:[234] | selected A:[4] B:[-] | active: none | waiting: [] | teamTurn A:false B:true | shot pending: false shooters: [] | outbounds: true resets: 15 ftLeft: 0
+      -> turns A:[4] B:[245] | selected A:[4] B:[-] | active: none | waiting: [] | teamTurn A:false B:true | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
       narration: (none)
   - TeamB selects 2
-      -> turns A:[245] B:[234] | selected A:[4] B:[-] | active: TeamB-2 | waiting: [] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: true resets: 15 ftLeft: 0
+      -> turns A:[4] B:[245] | selected A:[4] B:[-] | active: TeamB-2 | waiting: [] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
+      narration: (none)
+  - TeamB-2 move (-1,0)
+      -> turns A:[4] B:[245] | selected A:[4] B:[-] | active: TeamB-2 | waiting: [TeamA-2, TeamA-4] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
+      narration: (none)
+  - TeamB-2 move (0,-1)
+      -> turns A:[4] B:[245] | selected A:[4] B:[-] | active: TeamB-2 | waiting: [TeamA-2, TeamA-4] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
       narration: (none)
   - TeamB-2 move (1,0)
-      -> turns A:[245] B:[234] | selected A:[4] B:[-] | active: TeamB-2 | waiting: [] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: true resets: 15 ftLeft: 0
+      -> turns A:[4] B:[245] | selected A:[4] B:[-] | active: TeamB-2 | waiting: [TeamA-2, TeamA-4] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
       narration: (none)
-  - TeamB-2 waits (withoutTheBall)
-      -> turns A:[245] B:[34] | selected A:[-] B:[-] | active: TeamA-4 | waiting: [] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: true resets: 15 ftLeft: 0
-      narration: The SG of TeamB is now waiting without the ball. / The PF of TeamA is now the active player.
-  - TeamA-4 attemps steal
-      -> turns A:[245] B:[34] | selected A:[-] B:[-] | active: TeamA-4 | waiting: [] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: true resets: 15 ftLeft: 0
-      narration: The PF of TeamA, reach for the ball and gets it!
-  - TeamA-4 shoots
-      -> turns A:[25] B:[34] | selected A:[-] B:[-] | active: none | waiting: [] | teamTurn A:false B:true | shot pending: true shooters: [TeamA-4*] | outbounds: true resets: 15 ftLeft: 0
-      narration: It's now TeamB turn.
+  - TeamB-2 end turn
+      -> turns A:[4] B:[45] | selected A:[24] B:[-] | active: TeamA-2 | waiting: [TeamA-4] | teamTurn A:true B:false | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
+      narration: The SG of TeamA is now the active player.
+  - TeamA-2 end turn
+      -> turns A:[4] B:[45] | selected A:[4] B:[-] | active: TeamA-4 | waiting: [] | teamTurn A:true B:false | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
+      narration: The PF of TeamA is now the active player.
+  - TeamA-4 move (1,1)
+      -> turns A:[4] B:[45] | selected A:[4] B:[-] | active: TeamA-4 | waiting: [] | teamTurn A:true B:false | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
+      narration: (none)
+  - TeamA-4 move (0,-1)
+      -> turns A:[4] B:[45] | selected A:[4] B:[-] | active: TeamA-4 | waiting: [] | teamTurn A:true B:false | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
+      narration: (none)
+  - TeamA-4 waits (withCaution)
+      -> turns A:[-] B:[45] | selected A:[-] B:[-] | active: none | waiting: [] | teamTurn A:true B:true | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
+      narration: The PF of TeamA is now waiting with caution. / It's now TeamB turn.
 
 Turns BEFORE last command:
-   turns A:[245] B:[34] | selected A:[-] B:[-] | active: TeamA-4 | waiting: [] | teamTurn A:false B:false | shot pending: false shooters: [] | outbounds: true resets: 15 ftLeft: 0
+   turns A:[4] B:[45] | selected A:[4] B:[-] | active: TeamA-4 | waiting: [] | teamTurn A:true B:false | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
 Turns AFTER:
-   turns A:[25] B:[34] | selected A:[-] B:[-] | active: none | waiting: [] | teamTurn A:false B:true | shot pending: true shooters: [TeamA-4*] | outbounds: true resets: 15 ftLeft: 0
+   turns A:[-] B:[45] | selected A:[-] B:[-] | active: none | waiting: [] | teamTurn A:true B:true | shot pending: false shooters: [] | outbounds: false resets: 18 ftLeft: 2
 
 Positions BEFORE the last command (* = has the ball):
-   A1(9,2) A2(8,8) A3(2,8) A4(2,3)* A5(2,2) B1(7,1) B2(10,8) B3(3,8) B4(1,2) B5(3,3)
+   A1(6,10) A2(10,3) A3(1,2) A4(4,6) A5(2,8) B1(8,9) B2(12,3) B3(3,2) B4(4,8) B5(1,7)*
 Positions AFTER:
-   A1(9,2) A2(8,8) A3(2,8) A4(2,3)* A5(2,2) B1(7,1) B2(10,8) B3(3,8) B4(1,2) B5(3,3)
+   A1(6,10) A2(10,3) A3(1,2) A4(4,6) A5(2,8) B1(8,9) B2(12,3) B3(3,2) B4(4,8) B5(1,7)*
 
-Narration added by the last command (1 lines, newest first):
+Narration added by the last command (2 lines, newest first):
   * It's now TeamB turn.
+  * The PF of TeamA is now waiting with caution.
 
 ----- MATCH STATE -----
 match.teamTurn: TeamB
 
-TeamA: teamTurn=false teamTurnLeft=true
-┌─────────┬─────┬───┬───┬──────────┬──────────────┬──────────┬────────┬───────┬────┬───────────────────────┐
-│ (index) │ pos │ x │ y │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap │ last                  │
-├─────────┼─────┼───┼───┼──────────┼──────────────┼──────────┼────────┼───────┼────┼───────────────────────┤
-│ 0       │ '1' │ 9 │ 2 │ false    │ false        │ false    │ false  │ false │ 0  │ 'withCaution'         │
-│ 1       │ '2' │ 8 │ 8 │ true     │ true         │ false    │ false  │ false │ 3  │ 'move'                │
-│ 2       │ '3' │ 2 │ 8 │ false    │ false        │ false    │ false  │ false │ 0  │ 'overwhelmingWaiting' │
-│ 3       │ '4' │ 2 │ 3 │ false    │ false        │ false    │ false  │ true  │ 0  │ 'shotAttempt'         │
-│ 4       │ '5' │ 2 │ 2 │ true     │ true         │ false    │ false  │ false │ 2  │ ''                    │
-└─────────┴─────┴───┴───┴──────────┴──────────────┴──────────┴────────┴───────┴────┴───────────────────────┘
+TeamA: teamTurn=true teamTurnLeft=false
+┌─────────┬─────┬────┬────┬──────────┬──────────────┬──────────┬────────┬───────┬─────┬───────────────┐
+│ (index) │ pos │ x  │ y  │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap  │ last          │
+├─────────┼─────┼────┼────┼──────────┼──────────────┼──────────┼────────┼───────┼─────┼───────────────┤
+│ 0       │ '1' │ 6  │ 10 │ false    │ false        │ false    │ false  │ false │ 0   │ 'move'        │
+│ 1       │ '2' │ 10 │ 3  │ false    │ false        │ false    │ false  │ false │ 0   │ ''            │
+│ 2       │ '3' │ 1  │ 2  │ false    │ false        │ false    │ false  │ false │ 0   │ 'withCaution' │
+│ 3       │ '4' │ 4  │ 6  │ false    │ false        │ false    │ false  │ false │ 0   │ 'withCaution' │
+│ 4       │ '5' │ 2  │ 8  │ false    │ false        │ false    │ false  │ false │ 1.5 │ 'withCaution' │
+└─────────┴─────┴────┴────┴──────────┴──────────────┴──────────┴────────┴───────┴─────┴───────────────┘
 
 TeamB: teamTurn=true teamTurnLeft=true
-┌─────────┬─────┬────┬───┬──────────┬──────────────┬──────────┬────────┬───────┬────┬───────────────────┐
-│ (index) │ pos │ x  │ y │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap │ last              │
-├─────────┼─────┼────┼───┼──────────┼──────────────┼──────────┼────────┼───────┼────┼───────────────────┤
-│ 0       │ '1' │ 7  │ 1 │ false    │ false        │ false    │ false  │ false │ 0  │ 'move'            │
-│ 1       │ '2' │ 10 │ 8 │ false    │ false        │ false    │ false  │ false │ 0  │ 'withoutTheBall'  │
-│ 2       │ '3' │ 3  │ 8 │ true     │ true         │ false    │ false  │ false │ 3  │ 'move'            │
-│ 3       │ '4' │ 1  │ 2 │ true     │ true         │ false    │ false  │ false │ 3  │ 'passingOutbands' │
-│ 4       │ '5' │ 3  │ 3 │ false    │ false        │ false    │ false  │ false │ 0  │ 'move'            │
-└─────────┴─────┴────┴───┴──────────┴──────────────┴──────────┴────────┴───────┴────┴───────────────────┘
+┌─────────┬─────┬────┬───┬──────────┬──────────────┬──────────┬────────┬───────┬────┬────────┐
+│ (index) │ pos │ x  │ y │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap │ last   │
+├─────────┼─────┼────┼───┼──────────┼──────────────┼──────────┼────────┼───────┼────┼────────┤
+│ 0       │ '1' │ 8  │ 9 │ false    │ false        │ false    │ false  │ false │ 0  │ 'move' │
+│ 1       │ '2' │ 12 │ 3 │ false    │ false        │ false    │ false  │ false │ 0  │ 'move' │
+│ 2       │ '3' │ 3  │ 2 │ false    │ false        │ false    │ false  │ false │ 0  │ 'move' │
+│ 3       │ '4' │ 4  │ 8 │ true     │ true         │ false    │ false  │ false │ 2  │ 'move' │
+│ 4       │ '5' │ 1  │ 7 │ true     │ true         │ false    │ false  │ true  │ 3  │ 'move' │
+└─────────┴─────┴────┴───┴──────────┴──────────────┴──────────┴────────┴───────┴────┴────────┘
 waitingPlayers: []
-shotClock: 24 | passingFromOutbands: true
+shotClock: 11 | passingFromOutbands: false
 
 Board: 15 rows x 28 columns
 
 Last 8 narration lines (newst first):
   * It's now TeamB turn.
-  * The PF of TeamA, reach for the ball and gets it!
+  * The PF of TeamA is now waiting with caution.
   * The PF of TeamA is now the active player.
-  * The SG of TeamB is now waiting without the ball.
+  * The SG of TeamA is now the active player.
   * It's now TeamA turn.
-  * The C of TeamB is now the active player.
-  * The G of TeamA is now waiting with caution.
-  * It's now TeamA turn.
+  * The SF of TeamA is now waiting with caution.
+  * The SF of TeamA is now the active player.
+  * The SF of TeamB is now the active player.
 
 To repeat match: SEED=1 npm run play -w server
 
-!!! PROBLEM: A shot is pending while the ball is being inbounded
-Error: A shot is pending while the ball is being inbounded
-    at checkInvariants (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:394:11)
+!!! PROBLEM: Match stuck: TeamA must select but has no pending players
+Error: Match stuck: TeamA must select but has no pending players
+    at checkInvariants (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:332:15)
     at <anonymous> (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:167:5)
     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)
 
 Last commands (The last one is the one that fails):
-  - TeamB selects 1
-  - TeamA selects 3
-  - TeamB-1 move (-1,-1)
-  - TeamB-1 move (-1,0)
-  - TeamB-1 end turn
-  - TeamA-3 waits (overwhelmingWaiting)
-  - TeamA selects 1
-  - TeamB selects 5
-  - TeamA-1 move (0,-1)
-  - TeamA-1 move (1,1)
-  - TeamA-1 waits (withCaution)
-  - TeamB-5 move (1,0)
-  - TeamB-5 move (-1,1)
-  - TeamB-5 end turn
+  - TeamA selects 2
+  - TeamB selects 3
+  - TeamA-2 move (1,0)
+  - TeamA-2 move (-1,1)
+  - TeamA-2 waits (withCaution)
+  - TeamB-3 move (1,1)
+  - TeamB-3 end turn
+  - TeamA-3 move (1,0)
+  - TeamA-3 move (-1,1)
+  - TeamA-3 waits (withCaution)
   - TeamA selects 4
   - TeamB selects 2
+  - TeamB-2 move (-1,0)
+  - TeamB-2 move (0,-1)
   - TeamB-2 move (1,0)
-  - TeamB-2 waits (withoutTheBall)
-  - TeamA-4 attemps steal
-  - TeamA-4 shoots
+  - TeamB-2 end turn
+  - TeamA-2 end turn
+  - TeamA-4 move (1,1)
+  - TeamA-4 move (0,-1)
+  - TeamA-4 waits (withCaution)
 npm error Lifecycle script `play` failed with error:
 npm error code 1
 npm error path D:\Programacion\Mios\Coach-B-G-Root\server

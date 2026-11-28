@@ -481,19 +481,22 @@ export class Match {
     const points = player.actionPoints;
     const actions: ActionId[] = ["endTurn"];
 
+    // While the ball is being inbounded, the player holding it (the passer)
+    // can only try to pass: the ball enters play only through a pass
+    const isPasser = this.passingFromOutbands && player.haveBall;
+
     if (team.getPlayerWithBall()) {
-      // Equipo atacante
+      // Attacking team
       if (points >= 0.5 && player.haveBall) {
-        if (player.lastAction !== "passingOutbands")
-          actions.push("tripleThreat");
+        if (!isPasser) actions.push("tripleThreat");
         actions.push("pass");
       }
-      if (points >= 1 && player.lastAction !== "passingOutbands") {
+      if (points >= 1 && !isPasser) {
         if (player.haveBall) actions.push("dribbling", "shoot");
         else actions.push("move", "withoutTheBall");
       }
     } else {
-      // Equipo defensor
+      // Defending team
       if (points >= 0.5 && isRivalNearby(this.gameboard, player)) {
         actions.push("withCaution");
       }
@@ -503,12 +506,14 @@ export class Match {
         }
         actions.push("move");
 
-        const ballCarrier = otherTeam.returnPlayerWithBall();
+        // The thrower can't be stolen from while the ball is being inbounded
+        const isCloseToBallHandler = otherTeam.returnPlayerWithBall();
         if (
-          ballCarrier &&
+          !this.passingFromOutbands &&
+          isCloseToBallHandler &&
           getDistanceToAPoint(
             [player.ubicationX, player.ubicationY],
-            [ballCarrier.ubicationX, ballCarrier.ubicationY],
+            [isCloseToBallHandler.ubicationX, isCloseToBallHandler.ubicationY],
           ) <= 2
         ) {
           actions.push("stealAttempt");
@@ -1095,8 +1100,6 @@ export class Match {
 
               //If defenders get too few points he foul the shooter.
               //Used this.isFreeThrowSerie to avoid loop
-
-              //TODO Check if this points are fare to make a foul
 
               if (
                 defenderPoints < defendersPointsToAvoidFoul &&

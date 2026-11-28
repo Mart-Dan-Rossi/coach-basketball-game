@@ -158,8 +158,10 @@ try {
     positionsBefore = describePositions(match);
     narrationBefore = match.narration.length;
     playOneStep(match, recent);
+    const added = match.narration.length - narrationBefore;
     trace.push(
-      `${recent[recent.length - 1]}\n      -> ${describeTurns(match)}`,
+      `${recent[recent.length - 1]}\n      -> ${describeTurns(match)}` +
+        `\n      narration: ${match.narration.slice(0, added).reverse().join(" / ") || "(none)"}`,
     );
     if (trace.length > 10) trace.shift();
     checkInvariants(match);
@@ -252,7 +254,8 @@ function describeTurns(match: Match): string {
     ` | active: ${active ? `${active.team}-${active.position}` : "none"}` +
     ` | waiting: [${match.waitingPlayers.map((p) => `${p.team}-${p.position}`).join(", ")}]` +
     ` | teamTurn A:${match.teamA.teamTurn} B:${match.teamB.teamTurn}` +
-    ` | shot pending: ${match.shotHasBeenAttempted} shooters: [${shooters}]`
+    ` | shot pending: ${match.shotHasBeenAttempted} shooters: [${shooters}]` +
+    ` | outbounds: ${match.passingFromOutbands} resets: ${match.positionResets} ftLeft: ${match.freeThrowsLeft}`
   );
 }
 
@@ -383,6 +386,12 @@ function checkInvariants(match: Match): void {
     match.freeThrowsLeft === 0
   ) {
     throw new Error("A new round started with a shot still pending");
+  }
+
+  // 11. A pending shot can't coexist with an inbound: a foul must resolve the
+  //     shot (with its free throws) and a violation can't happen during a shot
+  if (match.shotHasBeenAttempted && match.passingFromOutbands) {
+    throw new Error("A shot is pending while the ball is being inbounded");
   }
 }
 

@@ -92,6 +92,9 @@ export class Match {
   turnOver: boolean;
   gameOver: boolean;
   wasFaulInTheLastAction: boolean;
+  // Increments every time all the players are repositioned (out of bounds
+  // or free throws). Lets a running action know that it was interrupted.
+  positionResets: number = 0;
   narration: string[];
   gameboard: number[][];
   private started;
@@ -1534,6 +1537,7 @@ export class Match {
     typeOfMove: "move" | "dribbling",
   ): void {
     let isFoul = false;
+    const positionResetsBefore = this.positionResets;
 
     let defensiveTeam = player.team === "TeamA" ? this.teamB : this.teamA;
     let atackingTeam = player.team === "TeamA" ? this.teamA : this.teamB;
@@ -1712,6 +1716,11 @@ export class Match {
         }
       }
     }
+
+    // A foul or a violation during the move repositions every player.
+    // In that case the move is cancelled: applying it would move the player
+    // from his new position, and he could end up on top of another player.
+    if (this.positionResets !== positionResetsBefore) return;
 
     this.gameboard[oldUbication[1] - 1][oldUbication[0] - 1] = 0;
 
@@ -1927,6 +1936,8 @@ export class Match {
     defendingTeam: Team,
     atackingTeam: Team,
   ): void {
+    this.positionResets++;
+
     const moveDefendersToReboundPositions = () => {
       defendingTeam.players.forEach((player) => {
         let appropriateDefensivePosition =
@@ -1979,6 +1990,8 @@ export class Match {
     defenderTeam: Team,
     atackingTeamKeepsPosetion: boolean = true,
   ): void {
+    this.positionResets++;
+
     let atackingTeam = defenderTeam.name === "TeamA" ? this.teamB : this.teamA;
     let playerWithBall = atackingTeam.players.find((p) => p.haveBall);
 

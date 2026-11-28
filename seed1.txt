@@ -5,94 +5,96 @@
 SEED: 1
 
 ===== RESUME =====
-Steps: 705
-Querter: 1 | Time: { minutes: 5, seconds: 44 }
+Steps: 420
+Querter: 1 | Time: { minutes: 5, seconds: 50 }
 Score A-B: 0 - 0
 Game over: false
-Narration inputs: 341
+Narration inputs: 214
 
 Turns BEFORE last command:
-   turns A:[4] B:[45] | active: TeamB-4 | waiting: [] | teamTurn: TeamB
+   turns A:[12345] B:[12345] | active: none | waiting: [TeamB-2] | teamTurn: TeamA
 Turns AFTER:
-   turns A:[12345] B:[12345] | active: none | waiting: [] | teamTurn: TeamA
+   turns A:[12345] B:[12345] | active: none | waiting: [TeamB-2] | teamTurn: TeamA
 
 Positions BEFORE the last command (* = has the ball):
-   A1(20,14) A2(19,8) A3(27,15) A4(16,15) A5(27,11) B1(20,15) B2(22,7) B3(26,12) B4(15,14)* B5(25,9)
+   A1(27,4) A2(27,12) A3(28,5)* A4(16,4) A5(16,12) B1(15,4) B2(15,12) B3(14,5) B4(12,4) B5(12,12)
 Positions AFTER:
-   A1(20,13) A2(20,9) A3(26,13) A4(15,15)* A5(25,10) B1(21,13) B2(21,9) B3(26,12) B4(15,15) B5(25,9)
+   A1(27,4) A2(27,12) A3(28,5)* A4(16,4) A5(16,12) B1(15,4) B2(15,12) B3(14,5) B4(12,4) B5(12,12)
 
 Narration added by the last command (0 lines, newest first):
 
 ----- MATCH STATE -----
 match.teamTurn: TeamA
 
-TeamA: teamTurn=true teamTurnLeft=true
+TeamA: teamTurn=false teamTurnLeft=false
 ┌─────────┬─────┬────┬────┬──────────┬──────────────┬──────────┬────────┬───────┬────┬───────────────────┐
 │ (index) │ pos │ x  │ y  │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap │ last              │
 ├─────────┼─────┼────┼────┼──────────┼──────────────┼──────────┼────────┼───────┼────┼───────────────────┤
-│ 0       │ '1' │ 20 │ 13 │ true     │ true         │ false    │ false  │ false │ 3  │ 'withoutTheBall'  │
-│ 1       │ '2' │ 20 │ 9  │ true     │ true         │ false    │ false  │ false │ 2  │ 'move'            │
-│ 2       │ '3' │ 26 │ 13 │ true     │ true         │ false    │ false  │ false │ 3  │ 'move'            │
-│ 3       │ '4' │ 15 │ 15 │ true     │ true         │ false    │ false  │ true  │ 3  │ 'passingOutbands' │
-│ 4       │ '5' │ 25 │ 10 │ true     │ true         │ false    │ false  │ false │ 2  │ 'move'            │
+│ 0       │ '1' │ 27 │ 4  │ true     │ true         │ false    │ false  │ false │ 2  │ 'move'            │
+│ 1       │ '2' │ 27 │ 12 │ true     │ true         │ true     │ false  │ false │ 3  │ 'move'            │
+│ 2       │ '3' │ 28 │ 5  │ true     │ true         │ false    │ false  │ true  │ 3  │ 'passingOutbands' │
+│ 3       │ '4' │ 16 │ 4  │ true     │ true         │ false    │ false  │ false │ 3  │ 'withoutTheBall'  │
+│ 4       │ '5' │ 16 │ 12 │ true     │ true         │ false    │ false  │ false │ 2  │ 'move'            │
 └─────────┴─────┴────┴────┴──────────┴──────────────┴──────────┴────────┴───────┴────┴───────────────────┘
 
-TeamB: teamTurn=false teamTurnLeft=true
+TeamB: teamTurn=true teamTurnLeft=true
 ┌─────────┬─────┬────┬────┬──────────┬──────────────┬──────────┬────────┬───────┬────┬───────────────────────┐
 │ (index) │ pos │ x  │ y  │ haveTurn │ movementLeft │ selected │ active │ ball  │ ap │ last                  │
 ├─────────┼─────┼────┼────┼──────────┼──────────────┼──────────┼────────┼───────┼────┼───────────────────────┤
-│ 0       │ '1' │ 21 │ 13 │ true     │ true         │ false    │ false  │ false │ 2  │ 'move'                │
-│ 1       │ '2' │ 21 │ 9  │ true     │ true         │ false    │ false  │ false │ 3  │ 'move'                │
-│ 2       │ '3' │ 26 │ 12 │ true     │ true         │ false    │ false  │ false │ 3  │ 'overwhelmingWaiting' │
-│ 3       │ '4' │ 15 │ 15 │ true     │ true         │ false    │ false  │ false │ 2  │ 'move'                │
-│ 4       │ '5' │ 25 │ 9  │ true     │ true         │ false    │ false  │ false │ 2  │ 'pass'                │
+│ 0       │ '1' │ 15 │ 4  │ true     │ true         │ false    │ false  │ false │ 3  │ 'overwhelmingWaiting' │
+│ 1       │ '2' │ 15 │ 12 │ true     │ true         │ false    │ false  │ false │ 2  │ 'move'                │
+│ 2       │ '3' │ 14 │ 5  │ true     │ true         │ true     │ false  │ false │ 3  │ 'pass'                │
+│ 3       │ '4' │ 12 │ 4  │ true     │ true         │ false    │ false  │ false │ 3  │ 'withCaution'         │
+│ 4       │ '5' │ 12 │ 12 │ true     │ true         │ false    │ false  │ false │ 3  │ 'move'                │
 └─────────┴─────┴────┴────┴──────────┴──────────────┴──────────┴────────┴───────┴────┴───────────────────────┘
-waitingPlayers: []
-shotClock: 14 | passingFromOutbands: true
+waitingPlayers: [ 'TeamB-2' ]
+shotClock: 14 | passingFromOutbands: false
 
 Board: 15 rows x 28 columns
 
 Last 8 narration lines (newst first):
-  * The PF of TeamB, reach for the ball and gets it!
-  * It's now TeamB turn.
-  * The SG of TeamB is now the active player.
-  * The G of TeamA is now waiting without the ball.
-  * It's now TeamB turn.
-  * The SF of TeamA is now the active player.
-  * It's now TeamB turn.
-  * The C of TeamA is now the active player.
+  *  of team TeamB gets the pass and is the new ball handler
+  *  of team TeamB gets 468.00 pass points
+  * The total defensive points are 0.00
+  * The SF of TeamB is now the active player.
+  * It's now TeamA turn.
+  * The SF of TeamB is now doing a triple threat.
+  * The SF of TeamB, reach for the ball and gets it!
+  * The SF of TeamB is now the active player.
 
 To repeat match: SEED=1 npm run play -w server
 
-!!! PROBLEM: TeamB-4 and TeamA-4 are on the same tile (15,15)
-Error: TeamB-4 and TeamA-4 are on the same tile (15,15)
-    at checkInvariants (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:275:13)
-    at <anonymous> (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:160:5)
+!!! PROBLEM: You already selected a player
+Error: You already selected a player
+    at Match.selectPlayer (file:///D:/Programacion/Mios/Coach-B-G-Root/shared/dist/entities/match.js:97:19)
+    at Object.run (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:56:26)
+    at playOneStep (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:134:10)
+    at <anonymous> (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:159:5)
     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)
 
 Last commands (The last one is the one that fails):
+  - TeamB-5 move (-1,0)
+  - TeamB-5 end turn
+  - TeamA-5 move (-1,-1)
+  - TeamA-5 end turn
+  - TeamB selects 3
+  - TeamA selects 2
+  - TeamA-2 move (1,1)
+  - TeamA-2 move (1,1)
+  - TeamA-2 end turn
+  - TeamB-3 move (0,-1)
+  - TeamB-3 attemps steal
+  - TeamB-3 waits (tripleThreat)
   - TeamA selects 3
-  - TeamB-1 move (0,1)
-  - TeamB-1 move (-1,0)
-  - TeamB-1 move (0,1)
-  - TeamB-1 end turn
-  - TeamA-3 move (0,1)
+  - TeamB selects 2
+  - TeamA-3 move (-1,-1)
   - TeamA-3 move (1,1)
   - TeamA-3 end turn
-  - TeamB selects 2
-  - TeamA selects 1
-  - TeamA-1 move (0,1)
-  - TeamA-1 waits (withoutTheBall)
-  - TeamB-2 move (1,-1)
-  - TeamB-2 move (0,-1)
-  - TeamB-2 end turn
-  - TeamB selects 4
-  - TeamA selects 4
-  - TeamB-4 move (-1,0)
-  - TeamB-4 attemps steal
-  - TeamB-4 dribbling (0,1)
+  - TeamB-3 pasa a 1
+  - TeamA selects 2
+  - TeamB selects 1
 npm error Lifecycle script `play` failed with error:
 npm error code 1
 npm error path D:\Programacion\Mios\Coach-B-G-Root\server

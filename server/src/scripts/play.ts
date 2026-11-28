@@ -241,12 +241,18 @@ function describeTurns(match: Match): string {
     (p) => p.playerActive,
   );
 
+  const shooters = [...match.teamA.players, ...match.teamB.players]
+    .filter((p) => p.lastAction === "shotAttempt")
+    .map((p) => `${p.team}-${p.position}${p.haveBall ? "*" : ""}`)
+    .join(",");
+
   return (
     `turns A:[${list(match.teamA, "playerHaveTurn")}] B:[${list(match.teamB, "playerHaveTurn")}]` +
     ` | selected A:[${list(match.teamA, "playerSelected")}] B:[${list(match.teamB, "playerSelected")}]` +
     ` | active: ${active ? `${active.team}-${active.position}` : "none"}` +
     ` | waiting: [${match.waitingPlayers.map((p) => `${p.team}-${p.position}`).join(", ")}]` +
-    ` | teamTurn A:${match.teamA.teamTurn} B:${match.teamB.teamTurn}`
+    ` | teamTurn A:${match.teamA.teamTurn} B:${match.teamB.teamTurn}` +
+    ` | shot pending: ${match.shotHasBeenAttempted} shooters: [${shooters}]`
   );
 }
 
@@ -354,6 +360,18 @@ function checkInvariants(match: Match): void {
     throw new Error(
       `More than one player has the ball: ${withBall.map((p) => `${p.team}-${p.position}`).join(", ")}`,
     );
+  }
+
+  // 9. While a shot is pending, the shooter must still have the ball
+  if (match.shotHasBeenAttempted) {
+    const shooterHasBall = all.some(
+      (p) => p.lastAction === "shotAttempt" && p.haveBall,
+    );
+    if (!shooterHasBall) {
+      throw new Error(
+        "A shot is pending but no player marked as shooter has the ball",
+      );
+    }
   }
 }
 

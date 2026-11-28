@@ -1995,12 +1995,15 @@ export class Match {
     let atackingTeam = defenderTeam.name === "TeamA" ? this.teamB : this.teamA;
     let playerWithBall = atackingTeam.players.find((p) => p.haveBall);
 
-    //Remove the selected players status
-    this.getSelectedPlayers().forEach((p) => {
-      if (!!p) {
-        p.setPlayerSelected(false);
-      }
-    });
+    // A new round starts after the repositioning, so every pending selection
+    // and reaction of the interrupted round is discarded. All the players are
+    // cleaned (not only one per team) because a team can have two players
+    // marked as selected at the same time: a waiting player that is acting
+    // and the player that was selected for the round.
+    [...this.teamA.players, ...this.teamB.players].forEach((p) =>
+      p.setPlayerSelected(false),
+    );
+    this.waitingPlayers = [];
 
     if (!playerWithBall) {
       throw new Error(

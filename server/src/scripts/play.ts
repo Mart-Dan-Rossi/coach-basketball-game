@@ -326,6 +326,27 @@ function checkInvariants(match: Match): void {
       }
     }
   }
+  // 6. With no active player there can't be waiting players left: the list
+  //    is always consumed when the acting player ends his turn
+  if (actives.length === 0 && match.waitingPlayers.length > 0) {
+    throw new Error(
+      `Stale waiting players with no active player: ${match.waitingPlayers
+        .map((p) => `${p.team}-${p.position}`)
+        .join(", ")}`,
+    );
+  }
+
+  // 7. With no active player, each team can have at most one selected player
+  if (actives.length === 0) {
+    for (const t of [match.teamA, match.teamB]) {
+      const selected = t.players.filter((p) => p.playerSelected);
+      if (selected.length > 1) {
+        throw new Error(
+          `${t.name} has ${selected.length} selected players with no active player`,
+        );
+      }
+    }
+  }
 }
 
 console.log("\n===== RESUME =====");

@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "smoke": "tsx src/scripts/smoke.ts",
-    "play": "tsx src/scripts/play.ts"
+    "play": "tsx src/scripts/play.ts",
+    "layouts": "tsx src/scripts/layouts.ts"
   },
   "dependencies": {
     "@basket/shared": "*",

@@ -347,6 +347,14 @@ function checkInvariants(match: Match): void {
       }
     }
   }
+
+  // 8. At most one player can have the ball
+  const withBall = all.filter((p) => p.haveBall);
+  if (withBall.length > 1) {
+    throw new Error(
+      `More than one player has the ball: ${withBall.map((p) => `${p.team}-${p.position}`).join(", ")}`,
+    );
+  }
 }
 
 console.log("\n===== RESUME =====");

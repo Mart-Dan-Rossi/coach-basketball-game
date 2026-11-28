@@ -11,10 +11,32 @@ Score A-B: 0 - 0
 Game over: false
 Narration inputs: 214
 
+Last steps with the state AFTER each one (oldest first):
+  - TeamB-3 move (0,-1)
+      -> turns A:[3] B:[23] | selected A:[-] B:[-] | active: TeamB-3 | waiting: [] | teamTurn A:false B:false
+  - TeamB-3 attemps steal
+      -> turns A:[3] B:[23] | selected A:[-] B:[-] | active: TeamB-3 | waiting: [] | teamTurn A:false B:false
+  - TeamB-3 waits (tripleThreat)
+      -> turns A:[3] B:[2] | selected A:[-] B:[-] | active: none | waiting: [] | teamTurn A:true B:false
+  - TeamA selects 3
+      -> turns A:[3] B:[2] | selected A:[3] B:[-] | active: none | waiting: [] | teamTurn A:false B:true
+  - TeamB selects 2
+      -> turns A:[3] B:[2] | selected A:[-] B:[2] | active: TeamA-3 | waiting: [] | teamTurn A:false B:false
+  - TeamA-3 move (-1,-1)
+      -> turns A:[3] B:[2] | selected A:[-] B:[2] | active: TeamA-3 | waiting: [] | teamTurn A:false B:false
+  - TeamA-3 move (1,1)
+      -> turns A:[3] B:[2] | selected A:[-] B:[2] | active: TeamA-3 | waiting: [TeamB-3, TeamB-2] | teamTurn A:false B:false
+  - TeamA-3 end turn
+      -> turns A:[-] B:[2] | selected A:[-] B:[23] | active: TeamB-3 | waiting: [TeamB-2] | teamTurn A:false B:true
+  - TeamB-3 pasa a 1
+      -> turns A:[12345] B:[12345] | selected A:[-] B:[3] | active: none | waiting: [TeamB-2] | teamTurn A:true B:false
+  - TeamA selects 2
+      -> turns A:[12345] B:[12345] | selected A:[2] B:[3] | active: none | waiting: [TeamB-2] | teamTurn A:false B:true
+
 Turns BEFORE last command:
-   turns A:[12345] B:[12345] | active: none | waiting: [TeamB-2] | teamTurn: TeamA
+   turns A:[12345] B:[12345] | selected A:[2] B:[3] | active: none | waiting: [TeamB-2] | teamTurn A:false B:true
 Turns AFTER:
-   turns A:[12345] B:[12345] | active: none | waiting: [TeamB-2] | teamTurn: TeamA
+   turns A:[12345] B:[12345] | selected A:[2] B:[3] | active: none | waiting: [TeamB-2] | teamTurn A:false B:true
 
 Positions BEFORE the last command (* = has the ball):
    A1(27,4) A2(27,12) A3(28,5)* A4(16,4) A5(16,12) B1(15,4) B2(15,12) B3(14,5) B4(12,4) B5(12,12)
@@ -69,7 +91,7 @@ Error: You already selected a player
     at Match.selectPlayer (file:///D:/Programacion/Mios/Coach-B-G-Root/shared/dist/entities/match.js:97:19)
     at Object.run (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:56:26)
     at playOneStep (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:134:10)
-    at <anonymous> (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:159:5)
+    at <anonymous> (D:\Programacion\Mios\Coach-B-G-Root\server\src\scripts\play.ts:160:5)
     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)

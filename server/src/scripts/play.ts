@@ -145,6 +145,7 @@ match.start();
 const recent: string[] = [];
 let steps = 0;
 let before = describeTurns(match);
+const trace: string[] = [];
 let positionsBefore = "";
 let narrationBefore = 0;
 let stepsWithoutClock = 0;
@@ -157,6 +158,10 @@ try {
     positionsBefore = describePositions(match);
     narrationBefore = match.narration.length;
     playOneStep(match, recent);
+    trace.push(
+      `${recent[recent.length - 1]}\n      -> ${describeTurns(match)}`,
+    );
+    if (trace.length > 10) trace.shift();
     checkInvariants(match);
     steps++;
 
@@ -226,19 +231,22 @@ function describePositions(match: Match): string {
 }
 
 function describeTurns(match: Match): string {
-  const turns = (team: Team) =>
+  const list = (team: Team, key: "playerHaveTurn" | "playerSelected"): string =>
     team.players
-      .filter((p) => p.playerHaveTurn)
+      .filter((p) => p[key])
       .map((p) => p.position)
       .join("") || "-";
+
   const active = [...match.teamA.players, ...match.teamB.players].find(
     (p) => p.playerActive,
   );
+
   return (
-    `turns A:[${turns(match.teamA)}] B:[${turns(match.teamB)}]` +
+    `turns A:[${list(match.teamA, "playerHaveTurn")}] B:[${list(match.teamB, "playerHaveTurn")}]` +
+    ` | selected A:[${list(match.teamA, "playerSelected")}] B:[${list(match.teamB, "playerSelected")}]` +
     ` | active: ${active ? `${active.team}-${active.position}` : "none"}` +
     ` | waiting: [${match.waitingPlayers.map((p) => `${p.team}-${p.position}`).join(", ")}]` +
-    ` | teamTurn: ${match.teamTurn}`
+    ` | teamTurn A:${match.teamA.teamTurn} B:${match.teamB.teamTurn}`
   );
 }
 
@@ -333,6 +341,8 @@ console.log("Game over:", match.gameOver);
 console.log("Narration inputs:", match.narration.length);
 
 if (problem) {
+  console.log("\nLast steps with the state AFTER each one (oldest first):");
+  trace.forEach((t) => console.log("  -", t));
   console.log("\nTurns BEFORE last command:\n  ", before);
   console.log("Turns AFTER:\n  ", describeTurns(match));
   console.log(

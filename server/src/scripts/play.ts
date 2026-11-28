@@ -393,6 +393,16 @@ function checkInvariants(match: Match): void {
   if (match.shotHasBeenAttempted && match.passingFromOutbands) {
     throw new Error("A shot is pending while the ball is being inbounded");
   }
+
+  // 12. With an active player nobody is selecting, and two teams can't select at once
+  if (actives.length > 0 && (match.teamA.teamTurn || match.teamB.teamTurn)) {
+    throw new Error(
+      `A player is active but a team still has the selection turn (A:${match.teamA.teamTurn} B:${match.teamB.teamTurn})`,
+    );
+  }
+  if (match.teamA.teamTurn && match.teamB.teamTurn) {
+    throw new Error("Both teams have the selection turn at the same time");
+  }
 }
 
 console.log("\n===== RESUME =====");

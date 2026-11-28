@@ -2142,6 +2142,10 @@ export class Match {
       activePlayer.setPlayerHaveTurn(false);
 
       if (this.waitingPlayers.length > 0) {
+        // Waiting players act right away, so nobody is selecting now. This
+        // clears the selection turn that addWaitingPlayersClose may have given
+        this.teamA.setTeamTurn(false);
+        this.teamB.setTeamTurn(false);
         this.waitingPlayers[0].setActivePlayer(true);
         this.waitingPlayers[0].setPlayerSelected(true);
 
@@ -2157,6 +2161,9 @@ export class Match {
 
         if (selectedPlayers[0] || selectedPlayers[1]) {
           if (selectedPlayers[0]) {
+            this.teamA.setTeamTurn(false);
+            this.teamB.setTeamTurn(false);
+            
             selectedPlayers[0].setActivePlayer(true);
             selectedPlayers[0].setPlayerSelected(false);
 

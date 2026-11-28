@@ -362,16 +362,27 @@ function checkInvariants(match: Match): void {
     );
   }
 
-  // 9. While a shot is pending, the shooter must still have the ball
+  // 9. While a shot is pending, its shooter must still have the ball
   if (match.shotHasBeenAttempted) {
-    const shooterHasBall = all.some(
-      (p) => p.lastAction === "shotAttempt" && p.haveBall,
-    );
-    if (!shooterHasBall) {
+    const shooter = match.getShooter();
+    if (!shooter || !shooter.haveBall) {
       throw new Error(
-        "A shot is pending but no player marked as shooter has the ball",
+        `A shot is pending but the shooter ${shooter ? `${shooter.team}-${shooter.position}` : "was not found"} does not have the ball`,
       );
     }
+  }
+
+  // 10. When a new round starts (everybody has a turn and nobody is active)
+  //     no shot can be pending: runClock must have resolved it
+  const roundJustStarted =
+    actives.length === 0 && all.every((p) => p.playerHaveTurn);
+  if (
+    roundJustStarted &&
+    match.shotHasBeenAttempted &&
+    !match.isFreeThrowSerie &&
+    match.freeThrowsLeft === 0
+  ) {
+    throw new Error("A new round started with a shot still pending");
   }
 }
 

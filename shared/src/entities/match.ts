@@ -470,6 +470,12 @@ export class Match {
     const player = this.getActivePlayer();
     if (!player) return [];
 
+    // A player with a pending shot can't do anything else: the shot is
+    // resolved by runClock when the round ends
+    if (this.shotHasBeenAttempted && this.getShooter() === player) {
+      return ["endTurn"];
+    }
+
     const team = player.team === "TeamA" ? this.teamA : this.teamB;
     const otherTeam = player.team === "TeamA" ? this.teamB : this.teamA;
     const points = player.actionPoints;

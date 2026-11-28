@@ -1835,21 +1835,23 @@ export function mirrorCoordinateOnY(coordinate: Coordinate): Coordinate {
 export function getTeamBNewPositionWhenOutboundsOnLeftSideWithTeamBAtacking(
   outOfBandsPosition: Coordinate,
 ): Coordinate[] {
-  if (outOfBandsPosition[1] < 8) {
+  const [x, y] = outOfBandsPosition;
+
+  if (y < 8) {
     return [
-      [9, outOfBandsPosition[1]],
-      [9, outOfBandsPosition[1] + 6],
-      [3, outOfBandsPosition[1] + 6],
-      outOfBandsPosition,
-      [3, outOfBandsPosition[1]],
+      [9, y],
+      [9, y + 6],
+      [3, y + 6],
+      [x, y],
+      [3, y],
     ];
   } else {
     return [
-      [9, outOfBandsPosition[1]],
-      [9, outOfBandsPosition[1] - 6],
-      [3, outOfBandsPosition[1] - 6],
-      outOfBandsPosition,
-      [3, outOfBandsPosition[1]],
+      [9, y],
+      [9, y - 6],
+      [3, y - 6],
+      [x, y],
+      [3, y],
     ];
   }
 }
@@ -1857,21 +1859,23 @@ export function getTeamBNewPositionWhenOutboundsOnLeftSideWithTeamBAtacking(
 export function getTeamANewPositionWhenOutboundsOnLeftSideWithTeamBAtacking(
   outOfBandsPosition: Coordinate,
 ): Coordinate[] {
-  if (outOfBandsPosition[1] < 8) {
+  const [x, y] = outOfBandsPosition;
+
+  if (y < 8) {
     return [
-      [8, outOfBandsPosition[1]],
-      [8, outOfBandsPosition[1] + 6],
-      [2, outOfBandsPosition[1] + 6],
-      outOfBandsPosition,
-      [2, outOfBandsPosition[1]],
+      [8, y],
+      [8, y + 6],
+      [2, y + 6],
+      [2, y + 1],
+      [2, y],
     ];
   } else {
     return [
-      [8, outOfBandsPosition[1]],
-      [8, outOfBandsPosition[1] - 6],
-      [2, outOfBandsPosition[1] - 6],
-      outOfBandsPosition,
-      [2, outOfBandsPosition[1]],
+      [8, y],
+      [8, y - 6],
+      [2, y - 6],
+      [2, y - 1],
+      [2, y],
     ];
   }
 }
@@ -1897,7 +1901,7 @@ export function getTeamBNewPositionWhenOutboundsOnLeftSideWithTeamAAtacking(
 export function mirrorCoordinateOnX(coordinate: Coordinate): Coordinate {
   const [x, y] = coordinate;
 
-  return [30 - x, y];
+  return [boardXDimentions + 1 - x, y];
 }
 
 export function getInitialBoard(teamShootingFT?: string): number[][] {
@@ -2248,20 +2252,45 @@ export function getNewTeamsPositions(
 
     //If it's in right sideline mirror the ubications in X
     if (closerOutOfBandsCoords[0] === 28) {
-      teamANewPositions = teamANewPositions.map((playerPosition) => {
-        if (playerPosition === closerOutOfBandsCoords) {
-          return playerPosition;
-        }
+      // Standard is the left sideline. For the right one, the passer is mirrored
+      // first, everything is calculated as if it were the left sideline, and
+      // then ALL the positions are mirrored back (the passer included)
+      const isRightSideline = closerOutOfBandsCoords[0] === boardXDimentions;
 
-        return mirrorCoordinateOnX(playerPosition);
-      });
-      teamBNewPositions = teamBNewPositions.map((playerPosition) => {
-        if (playerPosition === closerOutOfBandsCoords) {
-          return playerPosition;
-        }
+      const outOfBandsPosition: Coordinate = isRightSideline
+        ? mirrorCoordinateOnX(closerOutOfBandsCoords)
+        : closerOutOfBandsCoords;
 
-        return mirrorCoordinateOnX(playerPosition);
-      });
+      if (isTeamABall) {
+        teamANewPositions =
+          getTeamANewPositionWhenOutboundsOnLeftSideWithTeamAAtacking(
+            outOfBandsPosition,
+          );
+        teamBNewPositions =
+          getTeamBNewPositionWhenOutboundsOnLeftSideWithTeamAAtacking(
+            outOfBandsPosition,
+          );
+        //If teamB have the ball
+      } else {
+        teamANewPositions =
+          getTeamANewPositionWhenOutboundsOnLeftSideWithTeamBAtacking(
+            outOfBandsPosition,
+          );
+        teamBNewPositions =
+          getTeamBNewPositionWhenOutboundsOnLeftSideWithTeamBAtacking(
+            outOfBandsPosition,
+          );
+      }
+
+      // On the right sideline mirror ALL the positions in X
+      if (isRightSideline) {
+        teamANewPositions = teamANewPositions.map((c) =>
+          mirrorCoordinateOnX(c),
+        );
+        teamBNewPositions = teamBNewPositions.map((c) =>
+          mirrorCoordinateOnX(c),
+        );
+      }
     }
   }
 

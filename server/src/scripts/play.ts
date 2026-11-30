@@ -5,7 +5,7 @@ import {
   type Match,
 } from "@basket/shared";
 
-const MAX_STEPS = 5000;
+const MAX_STEPS = Number(process.env.MAX_STEPS ?? 5000);
 const MAX_STEPS_WITHOUT_CLOCK = 500;
 const VERBOSE = !!process.env.VERBOSE;
 

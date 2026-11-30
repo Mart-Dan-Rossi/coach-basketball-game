@@ -931,7 +931,7 @@ export class Match {
     return this.gameboard[targetY - 1]?.[targetX - 1] === 0;
   }
 
-  handleShot(): void {
+  handleShot(forceFoul?: boolean): void {
     //First i get the shooter
     let shooter = this.getShooter();
     if (!shooter) {
@@ -1102,8 +1102,9 @@ export class Match {
               //Used this.isFreeThrowSerie to avoid loop
 
               if (
-                defenderPoints < defendersPointsToAvoidFoul &&
-                !this.isFreeThrowSerie
+                forceFoul ||
+                (defenderPoints < defendersPointsToAvoidFoul &&
+                  !this.isFreeThrowSerie)
               ) {
                 // Uncomment to test free throws
                 // if (true && !this.isFreeThrowSerie) {
@@ -1760,7 +1761,13 @@ export class Match {
       defendersPointsInStealAttempt <
       atackingPlayerPoints * defensivePointsFoulInStealAttemptMultiplier
     ) {
-      this.handleFoul(defender, playerWithBall);
+      //If the atacker is shooting perform the calculations of the shot and handle it
+      if (this.shotHasBeenAttempted) {
+        this.handleShot(true);
+      } else {
+        this.handleFoul(defender, playerWithBall);
+      }
+
       //If defender have more points than atacker he steals it
     } else if (defendersPointsInStealAttempt > atackingPlayerPoints) {
       //Uncomment to force a steal
@@ -1768,6 +1775,11 @@ export class Match {
       let defensiveTeam = defender.team === "TeamA" ? this.teamA : this.teamB;
       let atackingTeam =
         playerWithBall.team === "TeamA" ? this.teamA : this.teamB;
+
+      // If the ball gets stolen during a shot attempt i reset the shot attempt status
+      if (this.shotHasBeenAttempted) {
+        this.setShotHasBeenAttempted(false);
+      }
 
       defender.setHaveBall(true);
       playerWithBall?.setHaveBall(false);

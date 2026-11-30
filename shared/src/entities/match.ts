@@ -931,6 +931,17 @@ export class Match {
     return this.gameboard[targetY - 1]?.[targetX - 1] === 0;
   }
 
+  // Cancels a pending shot (for example, when the shooter loses the ball).
+  // Both the match flag and the shooter's own flag must be cleared, otherwise
+  // getShooter() keeps returning a player who is not shooting anymore.
+  cancelPendingShot(): void {
+    this.setShotHasBeenAttempted(false);
+
+    for (const p of [...this.teamA.players, ...this.teamB.players]) {
+      if (p.shotAttempt) p.setShotAttempt(false);
+    }
+  }
+
   handleShot(forceFoul?: boolean): void {
     //First i get the shooter
     let shooter = this.getShooter();
@@ -1776,9 +1787,9 @@ export class Match {
       let atackingTeam =
         playerWithBall.team === "TeamA" ? this.teamA : this.teamB;
 
-      // If the ball gets stolen during a shot attempt i reset the shot attempt status
+      // If the ball gets stolen during a shot attempt, the shot is cancelled
       if (this.shotHasBeenAttempted) {
-        this.setShotHasBeenAttempted(false);
+        this.cancelPendingShot();
       }
 
       defender.setHaveBall(true);

@@ -413,6 +413,25 @@ function checkInvariants(match: Match): void {
       "match.gameboard is frozen: it is sharing memory with a constant",
     );
   }
+
+  // 14. The shotAttempt flags must match the pending shot: at most one
+  //     player has it, and nobody has it when no shot or free throw is pending
+  const flagged = all.filter((p) => p.shotAttempt);
+  if (flagged.length > 1) {
+    throw new Error(
+      `More than one player has the shotAttempt flag: ${flagged.map((p) => `${p.team}-${p.position}`).join(", ")}`,
+    );
+  }
+  if (
+    flagged.length > 0 &&
+    !match.shotHasBeenAttempted &&
+    !match.isFreeThrowSerie &&
+    match.freeThrowsLeft === 0
+  ) {
+    throw new Error(
+      `${flagged[0].team}-${flagged[0].position} has the shotAttempt flag but no shot is pending`,
+    );
+  }
 }
 
 console.log("\n===== RESUME =====");

@@ -158,6 +158,10 @@ try {
     positionsBefore = describePositions(match);
     narrationBefore = match.narration.length;
     playOneStep(match, recent);
+    if (match.gameOver) {
+      steps++;
+      break;
+    }
     const added = match.narration.length - narrationBefore;
     trace.push(
       `${recent[recent.length - 1]}\n      -> ${describeTurns(match)}` +

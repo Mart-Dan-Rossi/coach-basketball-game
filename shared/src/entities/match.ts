@@ -1984,8 +1984,11 @@ export class Match {
       });
     };
 
-    //Modify the gameboard
-    this.gameboard = getInitialBoard(defendingTeam.name == "TeamA" ? "B" : "A");
+    // getInitialBoard returns a frozen board (it is also used for a constant).
+    // The match needs its own copy that it can modify.
+    this.gameboard = getInitialBoard(
+      defendingTeam.name == "TeamA" ? "B" : "A",
+    ).map((row) => [...row]);
 
     //Modify the classes of the players
     moveDefendersToReboundPositions();
@@ -2163,7 +2166,7 @@ export class Match {
           if (selectedPlayers[0]) {
             this.teamA.setTeamTurn(false);
             this.teamB.setTeamTurn(false);
-            
+
             selectedPlayers[0].setActivePlayer(true);
             selectedPlayers[0].setPlayerSelected(false);
 

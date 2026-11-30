@@ -403,6 +403,16 @@ function checkInvariants(match: Match): void {
   if (match.teamA.teamTurn && match.teamB.teamTurn) {
     throw new Error("Both teams have the selection turn at the same time");
   }
+
+  // 13. The board of a match must be its own copy, never the frozen constant
+  if (
+    Object.isFrozen(match.gameboard) ||
+    match.gameboard.some((row) => Object.isFrozen(row))
+  ) {
+    throw new Error(
+      "match.gameboard is frozen: it is sharing memory with a constant",
+    );
+  }
 }
 
 console.log("\n===== RESUME =====");

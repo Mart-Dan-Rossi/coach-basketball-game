@@ -1570,11 +1570,19 @@ export class Match {
 
       // I only need close to where the ball moves since players can't move over other players
       // Note: ubications are not repeated (done in checkTilesThatWillInfluenceInTheCalculations)
+
+      // newUbication is the movement (dx, dy), not a coordinate, so the
+      // destination tile has to be calculated from the old position
+      const destination: Coordinate = [
+        oldUbication[0] + newUbication[0],
+        oldUbication[1] + newUbication[1],
+      ];
+
       let tilesThatWillInfluenceInCalculations =
         checkTilesThatWillInfluenceInTheCalculations(
           this.gameboard,
           oldUbication,
-          newUbication,
+          destination,
         ).flat(); // In this case there will be no defenders in the tile of the ball
 
       let defensivePlayers = getDefensivePlayersInDribblingAction(

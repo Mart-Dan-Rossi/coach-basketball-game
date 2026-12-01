@@ -140,6 +140,41 @@ const match = createMatch(
   positions.map((p) => getInitialPlayerStatsOnCreation(p)),
   positions.map((p) => getInitialPlayerStatsOnCreation(p)),
 );
+
+// ---------- Diagnostic: where do the fouls come from? ----------
+const foulSources = new Map<string, number>();
+const originalHandleFoul = match.handleFoul.bind(match);
+
+// Name of the engine method that called handleFoul
+function callerOfHandleFoul(): string {
+  const frames = (new Error().stack ?? "").split("\n").slice(1);
+  for (const frame of frames) {
+    if (frame.includes("handleFoul")) continue;
+    const name = frame.match(/at Match\.(\w+)/)?.[1];
+    if (name) return name;
+  }
+  return "unknown";
+}
+
+match.handleFoul = (...args: Parameters<Match["handleFoul"]>) => {
+  const [defender] = args;
+  const key = `${defender.team} defender fouls, from ${callerOfHandleFoul()}`;
+  foulSources.set(key, (foulSources.get(key) ?? 0) + 1);
+  return originalHandleFoul(...args);
+};
+
+// ---------- Diagnostic: how many dribbles does each team make? ----------
+const dribbles = new Map<string, number>();
+const originalHandleMovePlayer = match.handleMovePlayer.bind(match);
+
+match.handleMovePlayer = (...args: Parameters<Match["handleMovePlayer"]>) => {
+  const [player, , typeOfMove] = args;
+  if (typeOfMove === "dribbling") {
+    dribbles.set(player.team, (dribbles.get(player.team) ?? 0) + 1);
+  }
+  return originalHandleMovePlayer(...args);
+};
+
 match.start();
 
 const recent: string[] = [];
@@ -260,6 +295,19 @@ function describeTurns(match: Match): string {
     ` | teamTurn A:${match.teamA.teamTurn} B:${match.teamB.teamTurn}` +
     ` | shot pending: ${match.shotHasBeenAttempted} shooters: [${shooters}]` +
     ` | outbounds: ${match.passingFromOutbands} resets: ${match.positionResets} ftLeft: ${match.freeThrowsLeft}`
+  );
+}
+
+function statsLine(team: Team): string {
+  const s = team.stats;
+  return (
+    `${team.name}: pts ${s.points}` +
+    ` | FG ${s.fieldGoalsMade}/${s.fieldGoalsattempt}` +
+    ` | 3P ${s.triplesMade}/${s.triplesAttempt}` +
+    ` | FT ${s.freeThrowsMade}/${s.freeThrowsAttempt}` +
+    ` | reb ${s.rebounds} (off ${s.offensiveRebounds})` +
+    ` | ast ${s.assists} | TO ${s.turnOvers} | stl ${s.steals}` +
+    ` | blk ${s.blocks} | fouls ${s.totalFouls}`
   );
 }
 
@@ -450,6 +498,23 @@ console.log(
 console.log("Game over:", match.gameOver);
 console.log("Narration inputs:", match.narration.length);
 
+console.log(statsLine(match.teamA));
+console.log(statsLine(match.teamB));
+
+[...foulSources.entries()]
+  .sort()
+  .forEach(([key, count]) => console.log(`FOUL ${key}: ${count}`));
+
+for (const attacker of ["TeamA", "TeamB"]) {
+  const defender = attacker === "TeamA" ? "TeamB" : "TeamA";
+  const count = dribbles.get(attacker) ?? 0;
+  const fouls =
+    foulSources.get(`${defender} defender fouls, from handleMovePlayer`) ?? 0;
+  console.log(
+    `DRIBBLE ${attacker} dribbles: ${count} | fouled by ${defender}: ${fouls} | rate: ${((100 * fouls) / Math.max(count, 1)).toFixed(1)}%`,
+  );
+}
+
 if (problem) {
   console.log("\nLast steps with the state AFTER each one (oldest first):");
   trace.forEach((t) => console.log("  -", t));
@@ -468,6 +533,7 @@ if (problem) {
   match.narration
     .slice(0, addedLines)
     .forEach((line) => console.log("  *", line));
+
   dumpState(match);
   console.log(`\nTo repeat match: SEED=${SEED} npm run play -w server`);
 

@@ -4,6 +4,8 @@ import {
   getInitialPlayerStatsOnCreation,
   playerZoneId,
   Team,
+  teamARimUbication,
+  teamBRimUbication,
   type Match,
 } from "@basket/shared";
 
@@ -209,6 +211,65 @@ match.movePlayersToReboundOnFTPositions = (
   return result;
 };
 
+// ---------- Diagnostic: shots by zone text and distance to the rim ----------
+type ShotRow = { attempts: number; made: number; points: Map<number, number> };
+
+const shotsByLabel = new Map<string | number, ShotRow>();
+const shotsByDistance = new Map<string | number, ShotRow>();
+let currentShot: { label: string; distance: number } | null = null;
+
+function addShot(
+  map: Map<string | number, ShotRow>,
+  key: string | number,
+  made: boolean,
+  points: number,
+): void {
+  const row = map.get(key) ?? { attempts: 0, made: 0, points: new Map() };
+  row.attempts++;
+  if (made) {
+    row.made++;
+    row.points.set(points, (row.points.get(points) ?? 0) + 1);
+  }
+  map.set(key, row);
+}
+
+function finishShot(made: boolean, points: number): void {
+  if (!currentShot) return;
+  const bucket =
+    currentShot.distance < 0 ? -1 : Math.floor(currentShot.distance / 3) * 3;
+  addShot(shotsByLabel, currentShot.label, made, points);
+  addShot(shotsByDistance, bucket, made, points);
+  currentShot = null;
+}
+
+// Every narration line goes through match.log, so the shot can be followed
+// without touching the engine
+const originalLog = match.log.bind(match);
+match.log = (message: string) => {
+  originalLog(message);
+
+  const attempt = message.match(/is attempting a shot from (.+?)!?$/);
+  if (attempt) {
+    const shooter = match.getShooter();
+    const rim =
+      shooter?.team === "TeamA" ? teamBRimUbication : teamARimUbication;
+    currentShot = {
+      label: attempt[1],
+      distance: shooter
+        ? Math.hypot(shooter.ubicationX - rim[0], shooter.ubicationY - rim[1])
+        : -1,
+    };
+    return;
+  }
+
+  const made = message.match(/add (\d+) points/);
+  if (made) {
+    finishShot(true, Number(made[1]));
+  } else if (message.startsWith("The shot is off")) {
+    finishShot(false, 0);
+  }
+};
+
 match.start();
 
 // ---------- Diagnostic: who acts first when both teams have selected? ----------
@@ -379,6 +440,36 @@ function dumpState(match: Match): void {
   );
   console.log("\nLast 8 narration lines (newst first):");
   match.narration.slice(0, 8).forEach((l) => console.log("  *", l));
+}
+
+function printShotTable(
+  title: string,
+  map: Map<string | number, ShotRow>,
+): void {
+  const keys = [...map.keys()].sort((a, b) =>
+    typeof a === "number" && typeof b === "number"
+      ? a - b
+      : String(a).localeCompare(String(b)),
+  );
+
+  for (const key of keys) {
+    const row = map.get(key)!;
+    const percentage = ((100 * row.made) / row.attempts).toFixed(0);
+    const points = [...row.points.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([p, n]) => `${p}pt x${n}`)
+      .join(", ");
+    const name =
+      typeof key === "number"
+        ? key < 0
+          ? "unknown distance"
+          : `distance ${key}-${key + 3}`
+        : key;
+
+    console.log(
+      `SHOT ${title} ${name}: ${row.attempts} attempts, ${row.made} made (${percentage}%)${points ? ` | ${points}` : ""}`,
+    );
+  }
 }
 
 function describePositions(match: Match): string {
@@ -661,6 +752,9 @@ for (const team of ["TeamA", "TeamB"] as const) {
         .join("  "),
   );
 }
+
+printShotTable("zone text:", shotsByLabel);
+printShotTable("by distance:", shotsByDistance);
 
 if (problem) {
   console.log("\nLast steps with the state AFTER each one (oldest first):");

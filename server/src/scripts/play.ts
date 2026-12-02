@@ -1,6 +1,8 @@
 import {
+  boardXDimentions,
   createMatch,
   getInitialPlayerStatsOnCreation,
+  playerZoneId,
   Team,
   type Match,
 } from "@basket/shared";
@@ -175,7 +177,61 @@ match.handleMovePlayer = (...args: Parameters<Match["handleMovePlayer"]>) => {
   return originalHandleMovePlayer(...args);
 };
 
+// ---------- Diagnostic: where does the ball end up after a repositioning? ----------
+const placements = new Map<string, number>();
+
+function trackPlacement(label: string): void {
+  const holder = [...match.teamA.players, ...match.teamB.players].find(
+    (p) => p.haveBall,
+  );
+  const where = holder
+    ? `ball to ${holder.team} on the ${holder.ubicationX <= 14 ? "LEFT" : "RIGHT"} half`
+    : "nobody has the ball";
+  const key = `${label} -> ${where}`;
+  placements.set(key, (placements.get(key) ?? 0) + 1);
+}
+
+const originalOutOfBounds = match.movePlayersToOutOfBandsPositions.bind(match);
+match.movePlayersToOutOfBandsPositions = (
+  ...args: Parameters<Match["movePlayersToOutOfBandsPositions"]>
+) => {
+  const result = originalOutOfBounds(...args);
+  trackPlacement("out of bounds");
+  return result;
+};
+
+const originalReboundFT = match.movePlayersToReboundOnFTPositions.bind(match);
+match.movePlayersToReboundOnFTPositions = (
+  ...args: Parameters<Match["movePlayersToReboundOnFTPositions"]>
+) => {
+  const result = originalReboundFT(...args);
+  trackPlacement(`free throws of ${args[1].name}`);
+  return result;
+};
+
 match.start();
+
+// ---------- Diagnostic: who acts first when both teams have selected? ----------
+const initiative = new Map<string, number>();
+
+// ---------- Diagnostic: why does the ball change team? ----------
+const turnovers = new Map<string, number>();
+let lastHolderTeam: string | null = null;
+
+// ---------- Diagnostic: where is the ball while each team has it? ----------
+const possession = { TeamA: 0, TeamB: 0, none: 0 };
+
+// Progress of the ball holder towards the basket he attacks, in 4 bands
+// (0 = own end of the court, 3 = the opponent's end)
+const progressBands: Record<"TeamA" | "TeamB", number[]> = {
+  TeamA: [0, 0, 0, 0],
+  TeamB: [0, 0, 0, 0],
+};
+const zoneSeconds: Record<"TeamA" | "TeamB", Map<number, number>> = {
+  TeamA: new Map(),
+  TeamB: new Map(),
+};
+let lastClockKey = `${match.quarter}-${match.timeLeft.minutes}-${match.timeLeft.seconds}`;
 
 const recent: string[] = [];
 let steps = 0;
@@ -192,6 +248,17 @@ try {
     before = describeTurns(match);
     positionsBefore = describePositions(match);
     narrationBefore = match.narration.length;
+
+    const holderBefore = [...match.teamA.players, ...match.teamB.players].find(
+      (p) => p.haveBall,
+    );
+    lastHolderTeam = holderBefore ? holderBefore.team : lastHolderTeam;
+
+    const hadActivePlayer = [
+      ...match.teamA.players,
+      ...match.teamB.players,
+    ].some((p) => p.playerActive);
+
     playOneStep(match, recent);
     if (match.gameOver) {
       steps++;
@@ -204,6 +271,58 @@ try {
     );
     if (trace.length > 10) trace.shift();
     checkInvariants(match);
+
+    const everyone = [...match.teamA.players, ...match.teamB.players];
+    const nowActive = everyone.find((p) => p.playerActive);
+
+    if (!hadActivePlayer && nowActive) {
+      // Initiatives were compared only if the other team also has a selected player
+      const otherTeam = nowActive.team === "TeamA" ? match.teamB : match.teamA;
+      if (otherTeam.players.some((p) => p.playerSelected)) {
+        const holder = everyone.find((p) => p.haveBall);
+        const key = `ball ${holder ? holder.team : "nobody"} -> first to act ${nowActive.team}`;
+        initiative.set(key, (initiative.get(key) ?? 0) + 1);
+      }
+    }
+
+    const holderAfter = [...match.teamA.players, ...match.teamB.players].find(
+      (p) => p.haveBall,
+    );
+    if (holderAfter && lastHolderTeam && holderAfter.team !== lastHolderTeam) {
+      const command = recent[recent.length - 1]
+        .replace(/^Team[AB]-\d /, "")
+        .replace(/\(.*\)|\d+/g, "")
+        .trim();
+      const key = `${lastHolderTeam} -> ${holderAfter.team} by "${command}"`;
+      turnovers.set(key, (turnovers.get(key) ?? 0) + 1);
+    }
+
+    const clockKey = `${match.quarter}-${match.timeLeft.minutes}-${match.timeLeft.seconds}`;
+    if (clockKey !== lastClockKey) {
+      lastClockKey = clockKey;
+
+      // One second of game time passed: count it for the team with the ball
+      const holder = [...match.teamA.players, ...match.teamB.players].find(
+        (p) => p.haveBall,
+      );
+
+      if (!holder) {
+        possession.none++;
+      } else {
+        const team = holder.team;
+        possession[team]++;
+
+        const progress =
+          team === "TeamA"
+            ? holder.ubicationX
+            : boardXDimentions + 1 - holder.ubicationX;
+        progressBands[team][Math.min(3, Math.floor((progress - 1) / 7))]++;
+
+        const zone = playerZoneId(holder, team === "TeamA");
+        zoneSeconds[team].set(zone, (zoneSeconds[team].get(zone) ?? 0) + 1);
+      }
+    }
+
     steps++;
 
     const clock = `${match.quarter}-${match.timeLeft.minutes}-${match.timeLeft.seconds}`;
@@ -501,9 +620,21 @@ console.log("Narration inputs:", match.narration.length);
 console.log(statsLine(match.teamA));
 console.log(statsLine(match.teamB));
 
+[...initiative.entries()]
+  .sort()
+  .forEach(([key, count]) => console.log(`INITIATIVE ${key}: ${count}`));
+
+[...turnovers.entries()]
+  .sort()
+  .forEach(([key, count]) => console.log(`CHANGE ${key}: ${count}`));
+
 [...foulSources.entries()]
   .sort()
   .forEach(([key, count]) => console.log(`FOUL ${key}: ${count}`));
+
+[...placements.entries()]
+  .sort()
+  .forEach(([key, count]) => console.log(`PLACE ${key}: ${count}`));
 
 for (const attacker of ["TeamA", "TeamB"]) {
   const defender = attacker === "TeamA" ? "TeamB" : "TeamA";
@@ -512,6 +643,22 @@ for (const attacker of ["TeamA", "TeamB"]) {
     foulSources.get(`${defender} defender fouls, from handleMovePlayer`) ?? 0;
   console.log(
     `DRIBBLE ${attacker} dribbles: ${count} | fouled by ${defender}: ${fouls} | rate: ${((100 * fouls) / Math.max(count, 1)).toFixed(1)}%`,
+  );
+}
+
+console.log(
+  `POSSESSION TeamA: ${possession.TeamA}s | TeamB: ${possession.TeamB}s | nobody: ${possession.none}s`,
+);
+for (const team of ["TeamA", "TeamB"] as const) {
+  console.log(
+    `BANDS ${team} (own end -> opponent end): ${progressBands[team].join(" | ")}`,
+  );
+  console.log(
+    `ZONES ${team}: ` +
+      [...zoneSeconds[team].entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([zone, seconds]) => `${zone}:${seconds}`)
+        .join("  "),
   );
 }
 

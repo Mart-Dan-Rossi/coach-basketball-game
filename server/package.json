@@ -10,7 +10,8 @@
     "smoke": "tsx src/scripts/smoke.ts",
     "play": "tsx src/scripts/play.ts",
     "layouts": "tsx src/scripts/layouts.ts",
-    "symmetry": "tsx src/scripts/symmetry.ts"
+    "symmetry": "tsx src/scripts/symmetry.ts",
+    "zones": "tsx src/scripts/zones.ts"
   },
   "dependencies": {
     "@basket/shared": "*",

@@ -511,7 +511,7 @@ export function isCloseToTheRim(
 ): boolean {
   const [x, y] = coordinate;
 
-  const normalizedX = teamAAtacking ? x : 29 - x;
+  const normalizedX = teamAAtacking ? 29 - x : x;
 
   return (
     (normalizedX == 2 && y > 5 && y < 11) ||
@@ -525,7 +525,7 @@ export function isBehindTheBoard(
 ): boolean {
   const [x, y] = coordinate;
 
-  const normalizedX = teamAAtacking ? x : 29 - x;
+  const normalizedX = teamAAtacking ? 29 - x : x;
 
   return normalizedX == 1 && y > 5 && y < 11;
 }
@@ -536,7 +536,7 @@ export function isInShortRange(
 ): boolean {
   const [x, y] = coordinate;
 
-  const normalizedX = teamAAtacking ? x : 29 - x;
+  const normalizedX = teamAAtacking ? 29 - x : x;
 
   return (
     (normalizedX < 5 && normalizedX > 1 && (y == 5 || y == 11)) ||
@@ -552,7 +552,7 @@ export function isInMidRange(
 ): boolean {
   const [x, y] = coordinate;
 
-  const normalizedX = teamAAtacking ? x : 29 - x;
+  const normalizedX = teamAAtacking ? 29 - x : x;
 
   return (
     (normalizedX == 1 && ((y > 1 && y < 6) || (y > 10 && y < 15))) ||
@@ -573,7 +573,7 @@ export function isCloseToThe3PointLine(
 ): boolean {
   const [x, y] = coordinate;
 
-  const normalizedX = teamAAtacking ? x : 29 - x;
+  const normalizedX = teamAAtacking ? 29 - x : x;
 
   return (
     (normalizedX < 7 && (y == 1 || y == 15)) ||
@@ -591,7 +591,7 @@ export function isInLong3Range(
 ): boolean {
   const [x, y] = coordinate;
 
-  const normalizedX = teamAAtacking ? x : 29 - x;
+  const normalizedX = teamAAtacking ? 29 - x : x;
 
   return (
     (normalizedX < 10 && normalizedX > 6 && (y == 1 || y == 15)) ||
@@ -609,7 +609,7 @@ export function isCloseToHalfCourt(
 ): boolean {
   const [x, y] = coordinate;
 
-  const normalizedX = teamAAtacking ? x : 29 - x;
+  const normalizedX = teamAAtacking ? 29 - x : x;
 
   return (
     (normalizedX < 15 && normalizedX > 9 && (y == 1 || y == 15)) ||
@@ -628,7 +628,7 @@ export function isBehindTheHalfCourt(
 ): boolean {
   const [x, y] = coordinate;
 
-  const normalizedX = teamAAtacking ? x : 29 - x;
+  const normalizedX = teamAAtacking ? 29 - x : x;
 
   return (
     (normalizedX < 19 && normalizedX > 14 && (y == 1 || y == 15)) ||
@@ -651,7 +651,7 @@ export function isIntheOtherRim(
 ): boolean {
   const [x, y] = coordinate;
 
-  const normalizedX = teamAAtacking ? x : 29 - x;
+  const normalizedX = teamAAtacking ? 29 - x : x;
 
   return (
     (normalizedX > 18 && (y == 1 || y == 15)) ||
@@ -1493,7 +1493,7 @@ export function getShotDistance(player: Player, direction: string): number {
   }
 
   if (!shotDistance) {
-    if (player.team == "TeamA") {
+    if (player.team == "TeamB") {
       if (direction == "X") {
         if (player.ubicationX == 1) {
           shotDistance = 1;

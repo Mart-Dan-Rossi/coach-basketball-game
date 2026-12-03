@@ -18,8 +18,6 @@ import {
   getNewTeamsPositions,
   getRangeText,
   getReboundLandingTile,
-  getShotDistance,
-  getWhereItReboundsTo,
   isInBackHalfCourt,
   isInOffensivePaint,
   isRivalNearby,
@@ -66,7 +64,29 @@ import {
   WaitType,
 } from "./myInterfaces.js";
 import { Player } from "./players.js";
-import type { Team } from "./team.js";
+import { Team } from "./team.js";
+export type PlayerRef = { team: "TeamA" | "TeamB"; position: string };
+
+export type SerializedPlayer = {
+  team: "TeamA" | "TeamB";
+  position: string;
+  [field: string]: unknown;
+};
+
+export type SerializedTeam = {
+  name: "TeamA" | "TeamB";
+  players: SerializedPlayer[];
+  [field: string]: unknown;
+};
+
+export type SerializedMatch = {
+  teamA: SerializedTeam;
+  teamB: SerializedTeam;
+  waitingPlayers: PlayerRef[];
+  narration: string[];
+  gameboard: number[][];
+  [field: string]: unknown;
+};
 
 type Side = "TeamA" | "TeamB";
 
@@ -151,6 +171,50 @@ export class Match {
 
   private teamOf(side: Side): Team {
     return side === "TeamA" ? this.teamA : this.teamB;
+  }
+
+  // Plain data of the whole match, safe to send over the network
+  toSnapshot(): SerializedMatch {
+    // JSON drops functions, so only data is copied
+    const snapshot = JSON.parse(JSON.stringify(this)) as SerializedMatch;
+
+    // The waiting players are the same objects that live in the teams, so
+    // they are saved as references instead of copies
+    snapshot.waitingPlayers = this.waitingPlayers.map((p) => ({
+      team: p.team,
+      position: p.position,
+    }));
+
+    return snapshot;
+  }
+
+  // Builds a real Match (with all its methods) from a snapshot
+  static fromSnapshot(snapshot: SerializedMatch): Match {
+    // Own copy, so the new match never shares memory with the snapshot
+    const data = JSON.parse(JSON.stringify(snapshot)) as SerializedMatch;
+
+    const restoreTeam = (plain: SerializedTeam): Team => {
+      const team = Object.assign(Object.create(Team.prototype), plain) as Team;
+      team.players = plain.players.map(
+        (p) => Object.assign(Object.create(Player.prototype), p) as Player,
+      );
+      return team;
+    };
+
+    const match = Object.assign(Object.create(Match.prototype), data) as Match;
+    match.teamA = restoreTeam(data.teamA);
+    match.teamB = restoreTeam(data.teamB);
+
+    match.waitingPlayers = data.waitingPlayers.map((ref) => {
+      const team = ref.team === "TeamA" ? match.teamA : match.teamB;
+      const player = team.players.find((p) => p.position === ref.position);
+      if (!player) {
+        throw new Error(`Waiting player ${ref.team}-${ref.position} not found`);
+      }
+      return player;
+    });
+
+    return match;
   }
 
   rebuildGameboard(): void {

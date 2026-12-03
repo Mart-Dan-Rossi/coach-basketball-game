@@ -6,12 +6,13 @@ import {
   Team,
   teamARimUbication,
   teamBRimUbication,
-  type Match,
+  Match,
 } from "@basket/shared";
 
 const MAX_STEPS = Number(process.env.MAX_STEPS ?? 5000);
 const MAX_STEPS_WITHOUT_CLOCK = 500;
 const VERBOSE = !!process.env.VERBOSE;
+const ROUNDTRIP = !!process.env.ROUNDTRIP;
 
 function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
@@ -140,7 +141,7 @@ function playOneStep(match: Match, recent: string[]): void {
 
 // ---------- Match ----------
 const positions = ["1", "2", "3", "4", "5"];
-const match = createMatch(
+let match = createMatch(
   positions.map((p) => getInitialPlayerStatsOnCreation(p)),
   positions.map((p) => getInitialPlayerStatsOnCreation(p)),
 );
@@ -321,6 +322,14 @@ try {
     ].some((p) => p.playerActive);
 
     playOneStep(match, recent);
+
+    if (ROUNDTRIP) {
+      // Play the next step with a match rebuilt from its own snapshot
+      match = Match.fromSnapshot(
+        JSON.parse(JSON.stringify(match.toSnapshot())),
+      );
+    }
+
     if (match.gameOver) {
       steps++;
       break;

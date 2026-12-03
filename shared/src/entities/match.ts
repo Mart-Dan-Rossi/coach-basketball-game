@@ -865,6 +865,31 @@ export class Match {
     this.wasFaulInTheLastAction = false;
   }
 
+  // The free tile closest to the given one, looking in growing squares
+  findFreeTileNear(tile: Coordinate): Coordinate {
+    const occupied = new Set(
+      [...this.teamA.players, ...this.teamB.players].map(
+        (p) => `${p.ubicationX},${p.ubicationY}`,
+      ),
+    );
+
+    for (let radius = 1; radius < 30; radius++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        for (let dy = -radius; dy <= radius; dy++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
+
+          const x = tile[0] + dx;
+          const y = tile[1] + dy;
+          if (x < 1 || x > 28 || y < 1 || y > 15) continue;
+
+          if (!occupied.has(`${x},${y}`)) return [x, y];
+        }
+      }
+    }
+
+    throw new Error("No free tile found on the board");
+  }
+
   canMoveBy(player: Player, dx: number, dy: number): boolean {
     if (dx === 0 && dy === 0) return false;
     if (Math.abs(dx) > 1 || Math.abs(dy) > 1) return false;
@@ -1359,15 +1384,26 @@ export class Match {
             : teamBRimUbication,
         );
 
-        //Move the new player with ball to own rim in GB
-        this.gameboard[newPlayerWithBall.ubicationY - 1][
-          newPlayerWithBall.ubicationX - 1
-        ] = 0;
-        this.gameboard[teamARimUbication[1] - 1][
+        // Whoever stands on the tile where the ball is inbounded has to
+        // step aside first, otherwise two players end up on the same tile
+        const throwInX =
           newPlayerWithBall.team === "TeamA"
             ? teamARimUbication[0] - 1
-            : teamBRimUbication[0] - 1
-        ] = newPlayerWithBall.team === "TeamA" ? 1 : 2;
+            : teamBRimUbication[0] + 1;
+        const throwInY = teamARimUbication[1];
+
+        const blocker = [...this.teamA.players, ...this.teamB.players].find(
+          (p) =>
+            p !== newPlayerWithBall &&
+            p.ubicationX === throwInX &&
+            p.ubicationY === throwInY,
+        );
+
+        if (blocker) {
+          const freeTile = this.findFreeTileNear([throwInX, throwInY]);
+          blocker.ubicationX = freeTile[0];
+          blocker.ubicationY = freeTile[1];
+        }
 
         //Move the new player with ball to own rim in player ubication
         newPlayerWithBall.movePlayerToOwnRim();

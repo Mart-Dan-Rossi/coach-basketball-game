@@ -497,7 +497,7 @@ export function isInOffensivePaint(
     const x = player.ubicationX;
     const y = player.ubicationY;
 
-    const normalizedX = teamAAtacking ? x : 29 - x;
+    const normalizedX = teamAAtacking ? 29 - x : x;
 
     return normalizedX < 6 && y > 5 && y < 11;
   } else {

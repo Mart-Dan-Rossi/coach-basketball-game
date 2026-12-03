@@ -7,6 +7,7 @@ import {
   teamARimUbication,
   teamBRimUbication,
   Match,
+  Player,
 } from "@basket/shared";
 
 import { createViewChecker } from "./viewChecks.js";
@@ -15,6 +16,10 @@ const MAX_STEPS = Number(process.env.MAX_STEPS ?? 5000);
 const MAX_STEPS_WITHOUT_CLOCK = 500;
 const VERBOSE = !!process.env.VERBOSE;
 const ROUNDTRIP = !!process.env.ROUNDTRIP;
+const FAULTS = !!process.env.FAULTS;
+const FAULT_MESSAGE = "injected fault";
+let faultsCaught = 0;
+let faultsNotReached = 0;
 const VIEWS = !!process.env.VIEWS;
 const viewChecker = createViewChecker();
 
@@ -140,7 +145,11 @@ function playOneStep(match: Match, recent: string[]): void {
   if (recent.length > 20) recent.shift();
   if (VERBOSE) console.log(chosen.label);
 
-  chosen.run();
+  if (FAULTS) {
+    runWithFault(match, chosen.run, steps);
+  } else {
+    chosen.run();
+  }
 }
 
 // ---------- Match ----------
@@ -501,6 +510,66 @@ function describePositions(match: Match): string {
     .join(" ");
 }
 
+// Makes the Nth modification of a player or team throw. Returns a function
+// that removes the fault.
+function plantFault(failAt: number): () => void {
+  let calls = 0;
+  const undo: (() => void)[] = [];
+
+  for (const proto of [Player.prototype, Team.prototype] as unknown as Record<
+    string,
+    unknown
+  >[]) {
+    for (const name of Object.getOwnPropertyNames(proto)) {
+      const original = proto[name];
+      if (
+        typeof original !== "function" ||
+        !/^(set|subtract|reset|give|move|stats|change)/.test(name)
+      ) {
+        continue;
+      }
+
+      proto[name] = function (this: unknown, ...args: unknown[]) {
+        calls++;
+        if (calls === failAt) throw new Error(FAULT_MESSAGE);
+        return (original as (...a: unknown[]) => unknown).apply(this, args);
+      };
+      undo.push(() => {
+        proto[name] = original;
+      });
+    }
+  }
+
+  return () => undo.forEach((restore) => restore());
+}
+
+function runWithFault(match: Match, run: () => void, step: number): void {
+  const before = JSON.stringify(match.toSnapshot());
+  const unplant = plantFault(1 + (step % 6));
+
+  try {
+    run();
+    // The fault point was never reached: the command just ran normally
+    faultsNotReached++;
+    return;
+  } catch (error) {
+    if (!(error instanceof Error) || error.message !== FAULT_MESSAGE) {
+      throw error; // a real error, reported as always
+    }
+  } finally {
+    unplant();
+  }
+
+  // The command failed half way: the match must be exactly as it was
+  if (JSON.stringify(match.toSnapshot()) !== before) {
+    throw new Error("A failed command left the match modified");
+  }
+  faultsCaught++;
+
+  // Now the command runs for real
+  run();
+}
+
 function describeTurns(match: Match): string {
   const list = (team: Team, key: "playerHaveTurn" | "playerSelected"): string =>
     team.players
@@ -727,6 +796,12 @@ console.log(
 );
 console.log("Game over:", match.gameOver);
 console.log("Narration inputs:", match.narration.length);
+
+if (FAULTS) {
+  console.log(
+    `FAULTS: ${faultsCaught} commands failed on purpose and left the match untouched | ${faultsNotReached} finished before the fault point`,
+  );
+}
 
 console.log(statsLine(match.teamA));
 console.log(statsLine(match.teamB));

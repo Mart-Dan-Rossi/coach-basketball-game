@@ -184,6 +184,29 @@ export class Match {
     return side === "TeamA" ? this.teamA : this.teamB;
   }
 
+  // Runs a command and, if it throws, leaves the match exactly as it was
+  // before the command started
+  runAtomically(command: () => void): void {
+    // The narration is only ever added at the front, so it is not copied:
+    // the lines added by a failed command are simply removed
+    const narration = this.narration;
+    const narrationLength = narration.length;
+
+    this.narration = [];
+    const backup = this.toSnapshot();
+    this.narration = narration;
+
+    try {
+      command();
+    } catch (error) {
+      // In place, because other code holds a reference to this very object
+      Object.assign(this, Match.fromSnapshot(backup));
+      this.narration = narration;
+      narration.splice(0, narration.length - narrationLength);
+      throw error;
+    }
+  }
+
   // Plain data of the whole match, safe to send over the network
   toSnapshot(): SerializedMatch {
     // JSON drops functions, so only data is copied
@@ -2477,4 +2500,31 @@ export class Match {
   }
 
   //------------------------------------END MATCH HANDLER METHODS-----------------------------------------------------------------------------------------------------------
+}
+
+// Every command that changes the match is atomic
+const ATOMIC_COMMANDS = [
+  "start",
+  "selectPlayer",
+  "movePlayer",
+  "passBall",
+  "stealAttempt",
+  "wait",
+  "shoot",
+  "endTurn",
+] as const;
+
+for (const name of ATOMIC_COMMANDS) {
+  const original = Match.prototype[name] as unknown as (
+    this: Match,
+    ...args: unknown[]
+  ) => void;
+
+  Object.defineProperty(Match.prototype, name, {
+    value: function (this: Match, ...args: unknown[]): void {
+      this.runAtomically(() => original.apply(this, args));
+    },
+    writable: true,
+    configurable: true,
+  });
 }

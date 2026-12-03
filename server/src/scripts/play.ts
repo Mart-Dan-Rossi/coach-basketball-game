@@ -9,10 +9,14 @@ import {
   Match,
 } from "@basket/shared";
 
+import { createViewChecker } from "./viewChecks.js";
+
 const MAX_STEPS = Number(process.env.MAX_STEPS ?? 5000);
 const MAX_STEPS_WITHOUT_CLOCK = 500;
 const VERBOSE = !!process.env.VERBOSE;
 const ROUNDTRIP = !!process.env.ROUNDTRIP;
+const VIEWS = !!process.env.VIEWS;
+const viewChecker = createViewChecker();
 
 function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
@@ -339,8 +343,15 @@ try {
       `${recent[recent.length - 1]}\n      -> ${describeTurns(match)}` +
         `\n      narration: ${match.narration.slice(0, added).reverse().join(" / ") || "(none)"}`,
     );
-    if (trace.length > 10) trace.shift();
+    if (trace.length > 10) {
+      trace.shift();
+    }
+
     checkInvariants(match);
+
+    if (VIEWS) {
+      viewChecker.check(match);
+    }
 
     const everyone = [...match.teamA.players, ...match.teamB.players];
     const nowActive = everyone.find((p) => p.playerActive);
@@ -719,6 +730,8 @@ console.log("Narration inputs:", match.narration.length);
 
 console.log(statsLine(match.teamA));
 console.log(statsLine(match.teamB));
+
+if (VIEWS) console.log(viewChecker.summary());
 
 [...initiative.entries()]
   .sort()

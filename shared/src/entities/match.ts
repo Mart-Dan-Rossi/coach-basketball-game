@@ -88,6 +88,17 @@ export type SerializedMatch = {
   [field: string]: unknown;
 };
 
+export type ClientView = {
+  // The match as the viewer is allowed to see it (its narration travels apart)
+  match: SerializedMatch;
+  // Total amount of narration lines the match has
+  narrationTotal: number;
+  // Lines the client doesn't have yet, newest first
+  newNarration: string[];
+  // True when newNarration is the whole narration and replaces the old one
+  narrationReset: boolean;
+};
+
 type Side = "TeamA" | "TeamB";
 
 export class Match {
@@ -215,6 +226,50 @@ export class Match {
     });
 
     return match;
+  }
+
+  // What the player of the given team is allowed to know about the match
+  toClientView(viewer: Side, knownNarrationCount: number = 0): ClientView {
+    const snapshot = this.toSnapshot();
+
+    // Until a player is active, the opponent's selection is secret.
+    // Once somebody is acting, the selected players are public.
+    if (!this.getActivePlayer()) {
+      const opponent = viewer === "TeamA" ? snapshot.teamB : snapshot.teamA;
+      for (const player of opponent.players) {
+        player.playerSelected = false;
+      }
+    }
+
+    // The narration is newest first, so what the client is missing is at the start
+    const total = this.narration.length;
+    const narrationReset = knownNarrationCount > total;
+    const known = narrationReset ? 0 : knownNarrationCount;
+    const newNarration = this.narration.slice(0, total - known);
+    snapshot.narration = [];
+
+    return {
+      match: snapshot,
+      narrationTotal: total,
+      newNarration,
+      narrationReset,
+    };
+  }
+
+  // Rebuilds a playable Match on the client from what the server sent
+  static fromClientView(
+    view: ClientView,
+    previousNarration: string[] = [],
+  ): Match {
+    const narration = view.narrationReset
+      ? view.newNarration
+      : [...view.newNarration, ...previousNarration];
+
+    if (narration.length !== view.narrationTotal) {
+      throw new Error("Narration out of sync: a full update is needed");
+    }
+
+    return Match.fromSnapshot({ ...view.match, narration });
   }
 
   rebuildGameboard(): void {

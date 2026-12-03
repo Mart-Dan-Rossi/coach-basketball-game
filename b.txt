@@ -1,4 +1,0 @@
-Steps: 3000
-Score A-B: 2 - 0
-TeamA: pts 2 | FG 1/1 | 3P 0/0 | FT 0/0 | reb 3 (off 3) | ast 1 | TO 13 | stl 5 | blk 0 | fouls 2
-TeamB: pts 0 | FG 0/0 | 3P 0/0 | FT 0/0 | reb 1 (off 1) | ast 0 | TO 11 | stl 7 | blk 0 | fouls 2

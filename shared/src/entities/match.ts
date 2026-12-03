@@ -17,6 +17,7 @@ import {
   getMaxStatPerPosition,
   getNewTeamsPositions,
   getRangeText,
+  getReboundLandingTile,
   getShotDistance,
   getWhereItReboundsTo,
   isInBackHalfCourt,
@@ -293,66 +294,14 @@ export class Match {
   }
 
   getRebounder(shooter: Player): Player {
-    let rebounder: Player;
+    const landingTile = getReboundLandingTile(shooter);
 
-    let teamAAtacking = shooter.team == "TeamA";
-
-    let shotDirectionY =
-      shooter.ubicationY == 8
-        ? "middle"
-        : shooter.ubicationY < 8
-          ? "top"
-          : "bottom";
-
-    let shotDistanceY = getShotDistance(shooter, "Y");
-    let shotDistanceX = getShotDistance(shooter, "X");
-
-    if (shotDistanceY === undefined || shotDistanceX === undefined) {
-      console.error(
-        "shotDistanceY or shotDistanceX were not found in getRebounder",
-      );
-      throw new Error(
-        "Error: shotDistanceY or shotDistanceX were not found in getRebounder",
-      );
-    }
-
-    let reboundDirectionY: string;
-
-    let rollDice = roll20SidesDice();
-    if (shotDirectionY == "middle") {
-      reboundDirectionY =
-        rollDice <= 5 ? "middle" : rollDice >= 13 ? "top" : "bottom";
-    } else if (shotDirectionY == "top") {
-      if (roll20SidesDice() > 7) {
-        reboundDirectionY = "top";
-      } else {
-        reboundDirectionY = "bottom";
-      }
-    } else {
-      if (roll20SidesDice() > 7) {
-        reboundDirectionY = "bottom";
-      } else {
-        reboundDirectionY = "top";
-      }
-    }
-
-    let whereItReboundsTo = getWhereItReboundsTo(
-      shotDirectionY,
-      reboundDirectionY,
-      shotDistanceY,
-      shotDistanceX,
-      teamAAtacking,
-    );
-
-    rebounder = calculateRebounder(
+    const rebounder = calculateRebounder(
       [...this.teamA.players, ...this.teamB.players],
-      whereItReboundsTo,
+      landingTile,
     );
 
-    if (!!!rebounder) {
-      console.error(
-        "calculateRebounder didn't return a player in getRebounder",
-      );
+    if (!rebounder) {
       throw new Error(
         "Error: calculateRebounder didn't return a player in getRebounder",
       );

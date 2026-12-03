@@ -1571,6 +1571,49 @@ export function getWhereItReboundsTo(
   return [reboundLandingX, reboundLandingY];
 }
 
+// Probability that the rebound goes to the side of the court opposite to the
+// shooter (top or bottom). It can still fall on the same side.
+const REBOUND_OPPOSITE_SIDE_PROBABILITY = 0.65;
+
+export function getReboundLandingTile(shooter: Player): Coordinate {
+  // The basket the shooter is attacking, and which way is "inside the court"
+  const rim: Coordinate =
+    shooter.team === "TeamA" ? teamBRimUbication : teamARimUbication;
+  const inward = shooter.team === "TeamA" ? -1 : 1;
+
+  const shotDistance = Math.max(
+    1,
+    Math.hypot(shooter.ubicationX - rim[0], shooter.ubicationY - rim[1]),
+  );
+
+  // The ball never lands farther from the rim than the shot itself.
+  // Squaring the random number makes short distances much more likely.
+  const distance = shotDistance * Math.random() ** 2;
+
+  // Side of the court: -1 top, 1 bottom, 0 middle row
+  const shooterSide = Math.sign(shooter.ubicationY - rim[1]);
+  let side: number;
+  if (shooterSide === 0) {
+    side = Math.random() < 0.5 ? -1 : 1;
+  } else {
+    side =
+      Math.random() < REBOUND_OPPOSITE_SIDE_PROBABILITY
+        ? -shooterSide
+        : shooterSide;
+  }
+
+  // Any direction is possible. A ball that goes towards the board bounces
+  // back into the court, so the X offset always points inwards.
+  const angle = Math.random() * Math.PI;
+  const dx = Math.abs(Math.cos(angle)) * distance * inward;
+  const dy = Math.sin(angle) * distance * side;
+
+  const x = Math.min(boardXDimentions, Math.max(1, Math.round(rim[0] + dx)));
+  const y = Math.min(boardYDimentions, Math.max(1, Math.round(rim[1] + dy)));
+
+  return [x, y];
+}
+
 function getReboundCandidates(
   allPlayers: Player[],
   whereItReboundsTo: Coordinate,
@@ -2181,7 +2224,7 @@ export function getNewTeamsPositions(
     closerOutOfBandsCoords[1] === boardYDimentions
   ) {
     const isBottomSideline = closerOutOfBandsCoords[1] === boardYDimentions;
-    
+
     const ref: Coordinate = isBottomSideline
       ? mirrorCoordinateOnY(closerOutOfBandsCoords)
       : closerOutOfBandsCoords;

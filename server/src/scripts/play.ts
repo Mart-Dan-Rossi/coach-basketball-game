@@ -8,18 +8,25 @@ import {
   teamBRimUbication,
   Match,
   Player,
+  executeCommand,
 } from "@basket/shared";
 
 import { createViewChecker } from "./viewChecks.js";
 
+const NETWORK = !!process.env.NETWORK;
+
 const MAX_STEPS = Number(process.env.MAX_STEPS ?? 5000);
 const MAX_STEPS_WITHOUT_CLOCK = 500;
+
 const VERBOSE = !!process.env.VERBOSE;
 const ROUNDTRIP = !!process.env.ROUNDTRIP;
+
 const FAULTS = !!process.env.FAULTS;
 const FAULT_MESSAGE = "injected fault";
+
 let faultsCaught = 0;
 let faultsNotReached = 0;
+
 const VIEWS = !!process.env.VIEWS;
 const viewChecker = createViewChecker();
 
@@ -67,7 +74,13 @@ function playOneStep(match: Match, recent: string[]): void {
     for (const p of team.players.filter((p) => p.playerHaveTurn)) {
       commands.push({
         label: `${side} selects ${p.position}`,
-        run: () => match.selectPlayer(side, p.position),
+        run: () =>
+          NETWORK
+            ? sendOverTheNetwork(match, side, {
+                type: "selectPlayer",
+                position: p.position,
+              })
+            : match.selectPlayer(side, p.position),
       });
     }
     if (commands.length === 0)
@@ -88,7 +101,15 @@ function playOneStep(match: Match, recent: string[]): void {
               if (match.canMoveBy(active, dx, dy)) {
                 commands.push({
                   label: `${side}-${active.position} ${a} (${dx},${dy})`,
-                  run: () => match.movePlayer(side, a, dx, dy),
+                  run: () =>
+                    NETWORK
+                      ? sendOverTheNetwork(match, side, {
+                          type: "move",
+                          mode: a,
+                          dx,
+                          dy,
+                        })
+                      : match.movePlayer(side, a, dx, dy),
                 });
               }
             }
@@ -100,14 +121,22 @@ function playOneStep(match: Match, recent: string[]): void {
             commands.push({
               label: `${side}-${active.position} pasa a ${mate.position}`,
               run: () =>
-                match.passBall(side, [mate.ubicationX, mate.ubicationY]),
+                NETWORK
+                  ? sendOverTheNetwork(match, side, {
+                      type: "pass",
+                      receiver: [mate.ubicationX, mate.ubicationY],
+                    })
+                  : match.passBall(side, [mate.ubicationX, mate.ubicationY]),
             });
           }
           break;
         case "stealAttempt":
           commands.push({
             label: `${side}-${active.position} attemps steal`,
-            run: () => match.stealAttempt(side),
+            run: () =>
+              NETWORK
+                ? sendOverTheNetwork(match, side, { type: "stealAttempt" })
+                : match.stealAttempt(side),
           });
           break;
         case "overwhelmingWaiting":
@@ -116,19 +145,28 @@ function playOneStep(match: Match, recent: string[]): void {
         case "tripleThreat":
           commands.push({
             label: `${side}-${active.position} waits (${a})`,
-            run: () => match.wait(side, a),
+            run: () =>
+              NETWORK
+                ? sendOverTheNetwork(match, side, { type: "wait", waitType: a })
+                : match.wait(side, a),
           });
           break;
         case "shoot":
           commands.push({
             label: `${side}-${active.position} shoots`,
-            run: () => match.shoot(side),
+            run: () =>
+              NETWORK
+                ? sendOverTheNetwork(match, side, { type: "shoot" })
+                : match.shoot(side),
           });
           break;
         case "endTurn":
           commands.push({
             label: `${side}-${active.position} end turn`,
-            run: () => match.endTurn(side),
+            run: () =>
+              NETWORK
+                ? sendOverTheNetwork(match, side, { type: "endTurn" })
+                : match.endTurn(side),
           });
           break;
       }
@@ -595,6 +633,16 @@ function describeTurns(match: Match): string {
     ` | shot pending: ${match.shotHasBeenAttempted} shooters: [${shooters}]` +
     ` | outbounds: ${match.passingFromOutbands} resets: ${match.positionResets} ftLeft: ${match.freeThrowsLeft}`
   );
+}
+
+// Sends a command the way a browser would: as text, through the only door
+function sendOverTheNetwork(
+  match: Match,
+  side: "TeamA" | "TeamB",
+  message: unknown,
+): void {
+  const text = JSON.stringify(message);
+  executeCommand(match, side, JSON.parse(text));
 }
 
 function statsLine(team: Team): string {

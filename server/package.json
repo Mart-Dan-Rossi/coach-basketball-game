@@ -12,7 +12,8 @@
     "layouts": "tsx src/scripts/layouts.ts",
     "symmetry": "tsx src/scripts/symmetry.ts",
     "zones": "tsx src/scripts/zones.ts",
-    "rebounds": "tsx src/scripts/rebounds.ts"
+    "rebounds": "tsx src/scripts/rebounds.ts",
+    "commands": "tsx src/scripts/commands.ts"
   },
   "dependencies": {
     "@basket/shared": "*",

@@ -291,10 +291,6 @@ function randomMessage(match: Match, side: TeamName): unknown {
     line.includes("5 seconds violation"),
   ).length;
 
-  console.log(
-    `IDLE DETAIL: inbounding=${room.match.passingFromOutbands} | repositionings=${room.match.positionResets} | "5 seconds violation" lines=${violations} | clock=${room.match.timeLeft.minutes}:${room.match.timeLeft.seconds}`,
-  );
-
   check(
     "an idle match is closed by the three 5-seconds-violations rule",
     b.status?.ended?.reason === "finished" && b.status?.ended?.winner === null,

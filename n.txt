@@ -1,0 +1,5 @@
+Steps: 59318
+Score A-B: 93 - 222
+Game over: true
+TeamA: pts 93 | FG 21/21 | 3P 0/0 | FT 51/51 | reb 41 (off 32) | ast 15 | TO 319 | stl 147 | blk 0 | fouls 103
+TeamB: pts 222 | FG 57/57 | 3P 1/1 | FT 107/107 | reb 37 (off 48) | ast 52 | TO 277 | stl 130 | blk 0 | fouls 56

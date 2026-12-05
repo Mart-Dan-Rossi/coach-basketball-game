@@ -7,12 +7,12 @@ import {
 } from "@basket/shared";
 
 // Every tile of the board perimeter
-const throwers: Coordinate[] = [];
+const atackers: Coordinate[] = [];
 for (let x = 1; x <= boardXDimentions; x++) {
-  throwers.push([x, 1], [x, boardYDimentions]);
+  atackers.push([x, 1], [x, boardYDimentions]);
 }
 for (let y = 2; y < boardYDimentions; y++) {
-  throwers.push([1, y], [boardXDimentions, y]);
+  atackers.push([1, y], [boardXDimentions, y]);
 }
 
 type Group = { count: number; examples: string[] };
@@ -27,35 +27,35 @@ function report(key: string, example: string): void {
 
 let total = 0;
 
-for (const thrower of throwers) {
-  for (const defender of ["TeamA", "TeamB"] as const) {
+for (const atacker of atackers) {
+  for (const defenderTeam of ["TeamA", "TeamB"] as const) {
     for (const keepsPosition of [true, false]) {
       total++;
 
       const attacking =
-        (keepsPosition && defender !== "TeamA") ||
-        (!keepsPosition && defender === "TeamA")
+        (keepsPosition && defenderTeam !== "TeamA") ||
+        (!keepsPosition && defenderTeam === "TeamA")
           ? "TeamA"
           : "TeamB";
 
       // Same order of checks as getNewTeamsPositions
       const zone =
-        thrower[1] === 1
+        atacker[1] === 1
           ? "top"
-          : thrower[1] === boardYDimentions
+          : atacker[1] === boardYDimentions
             ? "bottom"
-            : thrower[0] === 1
+            : atacker[0] === 1
               ? "left"
               : "right";
 
       const prefix = `${zone} | ${attacking} attacking`;
-      const example = `thrower (${thrower[0]},${thrower[1]}), defender ${defender}, keeps ${keepsPosition}`;
+      const example = `atacker (${atacker[0]},${atacker[1]}), defender ${defenderTeam}, keeps ${keepsPosition}`;
 
       try {
         const [teamA, teamB] = getNewTeamsPositions(
           keepsPosition,
-          { name: defender } as unknown as Team,
-          [thrower[0], thrower[1]] as Coordinate,
+          { name: defenderTeam } as unknown as Team,
+          [atacker[0], atacker[1]] as Coordinate,
         );
 
         const all = [
@@ -96,17 +96,17 @@ for (const thrower of throwers) {
           );
         }
 
-        // 3. Exactly one player on the thrower tile, and he is from the attacking team
-        const onThrowerTile = all.filter(
-          ({ c }) => c[0] === thrower[0] && c[1] === thrower[1],
+        // 3. Exactly one player on the passer tile, and he is from the attacking team
+        const onpasserTile = all.filter(
+          ({ c }) => c[0] === atacker[0] && c[1] === atacker[1],
         );
-        if (onThrowerTile.length !== 1) {
+        if (onpasserTile.length !== 1) {
           report(
-            `${prefix} | ${onThrowerTile.length} players on the thrower tile`,
+            `${prefix} | ${onpasserTile.length} players on the passer tile`,
             example,
           );
-        } else if (onThrowerTile[0].team !== attacking) {
-          report(`${prefix} | thrower is not from the attacking team`, example);
+        } else if (onpasserTile[0].team !== attacking) {
+          report(`${prefix} | passer is not from the attacking team`, example);
         }
       } catch (err) {
         report(

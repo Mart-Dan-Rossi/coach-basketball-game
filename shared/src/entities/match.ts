@@ -106,30 +106,32 @@ export class Match {
   teamB: Team;
 
   //Match status
-  teamTurn: string;
-  shotHasBeenAttempted: boolean;
-  freeThrowsLeft: number;
-  isFreeThrowSerie: boolean;
-  isFirstFreeThrowInTheSerie: boolean;
+  teamTurn: string = "";
+  shotHasBeenAttempted: boolean = false;
+  freeThrowsLeft: number = 0;
+  isFreeThrowSerie: boolean = false;
+  isFirstFreeThrowInTheSerie: boolean = false;
   waitingPlayers: Player[] = [];
-  secondsPassingFromOutbands: number;
-  passingFromOutbands: boolean;
-  haveCrossedHalfCourt: boolean;
-  secondsCrossingHalfCourt: number;
+  secondsPassingFromOutbands: number = 0;
+  passingFromOutbands: boolean = false;
+  haveCrossedHalfCourt: boolean = false;
+  secondsCrossingHalfCourt: number = 0;
 
   //Match basic info
   quarter: number;
   timeLeft: QuarterTimeLeft;
   shotClock: number;
-  turnOver: boolean;
-  gameOver: boolean;
-  wasFaulInTheLastAction: boolean;
+  turnOver: boolean = false;
+  gameOver: boolean = false;
+  wasFaulInTheLastAction: boolean = false;
   // Increments every time all the players are repositioned (out of bounds
   // or free throws). Lets a running action know that it was interrupted.
   positionResets: number = 0;
   narration: string[];
   gameboard: number[][];
-  private started;
+  private started: boolean = false;
+  // Consecutive "5 seconds" violations without anybody passing the ball
+  consecutiveInboundViolations: number = 0;
 
   constructor(teamA: Team, teamB: Team) {
     //Change validation
@@ -137,28 +139,12 @@ export class Match {
     this.teamA = teamA;
     this.teamB = teamB;
 
-    //Match status
-    this.teamTurn = "";
-    this.shotHasBeenAttempted = false;
-    this.freeThrowsLeft = 0;
-    this.isFreeThrowSerie = false;
-    this.isFirstFreeThrowInTheSerie = false;
-    this.secondsPassingFromOutbands = 0;
-    this.passingFromOutbands = false;
-
-    this.haveCrossedHalfCourt = false;
-    this.secondsCrossingHalfCourt = 0;
-
     //Match basic info
     this.quarter = 1;
     this.timeLeft = { minutes: 6, seconds: 0 };
     this.shotClock = 24;
-    this.turnOver = false;
-    this.gameOver = false;
-    this.wasFaulInTheLastAction = false;
     this.narration = [];
     this.gameboard = createInitialGameboard();
-    this.started = false;
   }
 
   private assertAvailable(action: ActionId): void {
@@ -266,7 +252,12 @@ export class Match {
 
     // The narration is newest first, so what the client is missing is at the start
     const total = this.narration.length;
-    const narrationReset = knownNarrationCount > total;
+
+    // A negative count means "the client has nothing (or an unknown copy)":
+    // the whole narration is sent and it replaces whatever the client had
+    const narrationReset =
+      knownNarrationCount < 0 || knownNarrationCount > total;
+
     const known = narrationReset ? 0 : knownNarrationCount;
     const newNarration = this.narration.slice(0, total - known);
     snapshot.narration = [];
@@ -293,6 +284,19 @@ export class Match {
     }
 
     return Match.fromSnapshot({ ...view.match, narration });
+  }
+
+  // The team the match is waiting for: the one with the active player or, when
+  // nobody is active, the one that has to select. Null when the match is over.
+  getPendingTeam(): "TeamA" | "TeamB" | null {
+    if (this.gameOver) return null;
+
+    const active = this.getActivePlayer();
+    if (active) return active.team;
+
+    if (this.teamA.teamTurn) return "TeamA";
+    if (this.teamB.teamTurn) return "TeamB";
+    return null;
   }
 
   rebuildGameboard(): void {
@@ -914,6 +918,8 @@ export class Match {
 
     this.secondsPassingFromOutbands = 0;
     this.passingFromOutbands = false;
+
+    this.consecutiveInboundViolations = 0;
   }
 
   handleFoul(
@@ -2368,9 +2374,20 @@ export class Match {
           if (this.passingFromOutbands) {
             if (this.secondsPassingFromOutbands >= 5) {
               let atackingTeam = teamAIsAtacking ? this.teamA : this.teamB;
+
               this.log(
                 `5 seconds violation! ${atackingTeam.name} have lost the ball.`,
               );
+
+              this.consecutiveInboundViolations++;
+
+              if (this.consecutiveInboundViolations >= 3) {
+                this.log(
+                  "Three 5 seconds violations in a row: the match is over.",
+                );
+                this.gameOver = true;
+                return;
+              }
               this.handleViolation();
             } else {
               this.secondsPassingFromOutbands++;

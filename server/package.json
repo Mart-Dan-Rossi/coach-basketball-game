@@ -13,7 +13,8 @@
     "symmetry": "tsx src/scripts/symmetry.ts",
     "zones": "tsx src/scripts/zones.ts",
     "rebounds": "tsx src/scripts/rebounds.ts",
-    "commands": "tsx src/scripts/commands.ts"
+    "commands": "tsx src/scripts/commands.ts",
+    "room": "tsx src/scripts/room.ts"
   },
   "dependencies": {
     "@basket/shared": "*",

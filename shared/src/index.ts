@@ -11,3 +11,4 @@ export * from "./entities/myInterfaces.js";
 export * from "./entities/matchFactory.js";
 export * from "./utilities/exportableFunctions.js";
 export * from "./entities/commands.js";
+export * from "./protocol.js";

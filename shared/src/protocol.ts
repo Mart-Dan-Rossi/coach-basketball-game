@@ -1,0 +1,24 @@
+import type { ClientView } from "./entities/match.js";
+
+export type TeamName = "TeamA" | "TeamB";
+
+export type MatchEnd = {
+  // null when the match is closed by an internal error or ends in a tie
+  winner: TeamName | null;
+  reason: "finished" | "forfeit" | "error";
+};
+
+// What the client needs to explain to the player what is going on
+export type RoomStatus = {
+  you: TeamName;
+  waitingFor: TeamName | null; // the team the match is waiting for
+  youMustAct: boolean;
+  deadline: number | null; // epoch ms when the server acts for the idle player
+  opponentConnected: boolean;
+  opponentReconnectDeadline: number | null; // epoch ms when the opponent forfeits
+  ended: MatchEnd | null;
+};
+
+export type ServerMessage =
+  | { type: "update"; view: ClientView; status: RoomStatus }
+  | { type: "error"; message: string };

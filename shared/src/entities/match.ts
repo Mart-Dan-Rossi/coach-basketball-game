@@ -194,9 +194,18 @@ export class Match {
   }
 
   // Plain data of the whole match, safe to send over the network
-  toSnapshot(): SerializedMatch {
-    // JSON drops functions, so only data is copied
-    const snapshot = JSON.parse(JSON.stringify(this)) as SerializedMatch;
+  toSnapshot(includeNarration: boolean = true): SerializedMatch {
+    // The narration can be huge, so when it isn't wanted it is not even copied
+    const narration = this.narration;
+    if (!includeNarration) this.narration = [];
+
+    let snapshot: SerializedMatch;
+    try {
+      // JSON drops functions, so only data is copied
+      snapshot = JSON.parse(JSON.stringify(this)) as SerializedMatch;
+    } finally {
+      this.narration = narration;
+    }
 
     // The waiting players are the same objects that live in the teams, so
     // they are saved as references instead of copies
@@ -239,7 +248,8 @@ export class Match {
 
   // What the player of the given team is allowed to know about the match
   toClientView(viewer: Side, knownNarrationCount: number = 0): ClientView {
-    const snapshot = this.toSnapshot();
+    // The narration travels apart, so it is not even copied here
+    const snapshot = this.toSnapshot(false);
 
     // Until a player is active, the opponent's selection is secret.
     // Once somebody is acting, the selected players are public.
@@ -250,17 +260,14 @@ export class Match {
       }
     }
 
-    // The narration is newest first, so what the client is missing is at the start
-    const total = this.narration.length;
-
+    // The narration is newest first, so what the client is missing is at the start.
     // A negative count means "the client has nothing (or an unknown copy)":
     // the whole narration is sent and it replaces whatever the client had
+    const total = this.narration.length;
     const narrationReset =
       knownNarrationCount < 0 || knownNarrationCount > total;
-
     const known = narrationReset ? 0 : knownNarrationCount;
     const newNarration = this.narration.slice(0, total - known);
-    snapshot.narration = [];
 
     return {
       match: snapshot,

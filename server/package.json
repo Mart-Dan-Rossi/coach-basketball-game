@@ -14,7 +14,8 @@
     "zones": "tsx src/scripts/zones.ts",
     "rebounds": "tsx src/scripts/rebounds.ts",
     "commands": "tsx src/scripts/commands.ts",
-    "room": "tsx src/scripts/room.ts"
+    "room": "tsx src/scripts/room.ts",
+    "matchmaking": "tsx src/scripts/matchmaking.ts"
   },
   "dependencies": {
     "@basket/shared": "*",

@@ -1,4 +1,9 @@
-import type { MatchEnd, RoomStatus, ServerMessage, TeamName } from "@basket/shared";
+import type {
+  MatchEnd,
+  RoomStatus,
+  ServerMessage,
+  TeamName,
+} from "@basket/shared";
 import { Room, realClock, type Clock, type RoomClient } from "./room.js";
 
 // A connection as the matchmaker sees it. In production it is a Socket.IO
@@ -32,8 +37,24 @@ export class Matchmaker {
     return this.queue.length;
   }
 
+  // For tests and diagnostics
+  get rooms(): Room[] {
+    return [...new Set([...this.seats.values()].map((s) => s.room))];
+  }
+
   get activeRooms(): number {
-    return new Set([...this.seats.values()].map((s) => s.room)).size;
+    return this.rooms.length;
+  }
+
+  isWaiting(id: string): boolean {
+    return this.queue.some((c) => c.id === id);
+  }
+
+  // The server is shutting down: nothing keeps running
+  close(): void {
+    for (const room of this.rooms) room.dispose();
+    this.seats.clear();
+    this.queue = [];
   }
 
   // The player asks for a match

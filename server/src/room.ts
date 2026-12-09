@@ -70,6 +70,7 @@ export class Room {
     TeamB: null,
   };
 
+  private version = 0;
   private end: MatchEnd | null = null;
 
   constructor(options: RoomOptions = {}) {
@@ -131,6 +132,8 @@ export class Room {
   }
 
   private afterChange(): void {
+    this.version++;
+
     if (this.match.gameOver) {
       const { points: a } = this.match.teamA.stats;
       const { points: b } = this.match.teamB.stats;
@@ -215,6 +218,12 @@ export class Room {
     this.onEnd?.(end);
   }
 
+  // Stops every timer without telling anybody (the server is shutting down)
+  dispose(): void {
+    this.clearTurnTimer();
+    for (const side of SIDES) this.clearReconnectTimer(side);
+  }
+
   private clearTurnTimer(): void {
     if (this.turnTimer !== null) this.clock.clearTimeout(this.turnTimer);
     this.turnTimer = null;
@@ -255,6 +264,7 @@ export class Room {
       opponentConnected: this.clients[opponent] !== null,
       opponentReconnectDeadline: this.reconnectDeadline[opponent],
       ended: this.end,
+      version: this.version,
     };
   }
 }

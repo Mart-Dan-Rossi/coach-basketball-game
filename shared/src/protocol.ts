@@ -17,8 +17,21 @@ export type RoomStatus = {
   opponentConnected: boolean;
   opponentReconnectDeadline: number | null; // epoch ms when the opponent forfeits
   ended: MatchEnd | null;
+  version: number; // Grows with every change of the match, so a client can ignore duplicated updates
 };
 
 export type ServerMessage =
   | { type: "update"; view: ClientView; status: RoomStatus }
   | { type: "error"; message: string };
+
+// Typed Socket.IO events, shared by the server and the browser
+export interface ClientToServerEvents {
+  "queue:join": () => void;
+  "queue:leave": () => void;
+  command: (message: unknown) => void;
+}
+
+export interface ServerToClientEvents {
+  "queue:waiting": () => void;
+  message: (message: ServerMessage) => void;
+}

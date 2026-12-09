@@ -1,4 +1,4 @@
-import type { MatchEnd, ServerMessage, TeamName } from "@basket/shared";
+import type { MatchEnd, TeamName } from "@basket/shared";
 import { Room, realClock, type Clock, type RoomClient } from "./room.js";
 
 // A connection as the matchmaker sees it. `id` identifies the physical
@@ -78,10 +78,7 @@ export class Matchmaker {
       this.queue[waitingIndex] = connection;
       previous.send({ type: "replaced" });
       previous.close();
-      connection.send({
-        type: "error",
-        message: "Still waiting for an opponent",
-      });
+      connection.send({ type: "queued" });
     }
 
     return false;

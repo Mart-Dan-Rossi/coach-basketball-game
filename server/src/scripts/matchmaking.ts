@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from "node:util";
 import { Match, type ServerMessage } from "@basket/shared";
 import { Matchmaker, type Connection } from "../matchmaking.js";
 
@@ -9,6 +8,7 @@ class FakeConnection implements Connection {
   you: string | null = null;
   replaced = false;
   closed = false;
+  queued = false;
 
   constructor(
     readonly id: string,
@@ -19,6 +19,10 @@ class FakeConnection implements Connection {
     const received = JSON.parse(JSON.stringify(message)) as ServerMessage;
     if (received.type === "replaced") {
       this.replaced = true;
+      return;
+    }
+    if (received.type === "queued") {
+      this.queued = true;
       return;
     }
     if (received.type === "error") {
@@ -330,6 +334,8 @@ function check(name: string, condition: boolean, detail = ""): void {
     "the new connection is the one that gets the match",
     mm.activeRooms === 1 && second.match !== null,
   );
+
+  check("the returning player is told he is still in the queue", second.queued);
 }
 
 console.log(`\nMATCHMAKING: ${total} checks, ${problems} problems`);

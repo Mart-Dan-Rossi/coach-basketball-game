@@ -79,6 +79,11 @@ class NetworkPlayer {
       return;
     }
 
+    if (message.type === "queued") {
+      this.waiting = true;
+      return;
+    }
+
     if (message.type === "error") {
       this.errors.push(message.message);
       return;

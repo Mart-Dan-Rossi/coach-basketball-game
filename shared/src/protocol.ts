@@ -23,6 +23,8 @@ export type RoomStatus = {
 export type ServerMessage =
   | { type: "update"; view: ClientView; status: RoomStatus }
   | { type: "error"; message: string }
+  // The player is waiting in the queue (for example after reconnecting)
+  | { type: "queued" }
   // Another connection took this player's seat. This one is closed
   | { type: "replaced" };
 

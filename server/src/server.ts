@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import cors from "cors";
 import express from "express";
 import { Server } from "socket.io";
+import { TOKEN_MIN_LENGTH, TOKEN_MAX_LENGTH } from "@basket/shared";
 import type {
   ClientToServerEvents,
   ServerMessage,
@@ -42,29 +43,47 @@ export async function startGameServer(options: GameServerOptions = {}) {
   const matchmaker = new Matchmaker(options);
 
   io.on("connection", (socket) => {
+    // The token identifies the player. Anything that doesn't look like one
+    // gets a random token, so that connection simply can't come back later
+    const raw = socket.handshake.auth?.token;
+    const token =
+      typeof raw === "string" &&
+      raw.length >= TOKEN_MIN_LENGTH &&
+      raw.length <= TOKEN_MAX_LENGTH
+        ? raw
+        : `anonymous-${socket.id}`;
+
     const connection: Connection = {
       id: socket.id,
+      token,
       send: (message: ServerMessage) => socket.emit("message", message),
+      close: () => socket.disconnect(true),
     };
 
-    socket.on("queue:join", () => {
-      matchmaker.join(connection);
-      if (matchmaker.isWaiting(connection.id)) socket.emit("queue:waiting");
-    });
+    // Coming back to a match that was already going: the room sends the view
+    if (matchmaker.connect(connection)) return registerEvents();
+    registerEvents();
 
-    socket.on("queue:leave", () => matchmaker.leaveQueue(connection));
+    function registerEvents(): void {
+      socket.on("queue:join", () => {
+        matchmaker.join(connection);
+        if (matchmaker.isWaiting(connection.id)) socket.emit("queue:waiting");
+      });
 
-    socket.on("command", (message) => {
-      try {
-        matchmaker.command(connection, message);
-      } catch (error) {
-        // One broken command must never bring the server down
-        console.error("Unexpected error while handling a command", error);
-        connection.send({ type: "error", message: "Internal server error" });
-      }
-    });
+      socket.on("queue:leave", () => matchmaker.leaveQueue(connection));
 
-    socket.on("disconnect", () => matchmaker.disconnect(connection));
+      socket.on("command", (message) => {
+        try {
+          matchmaker.command(connection, message);
+        } catch (error) {
+          // One broken command must never bring the server down
+          console.error("Unexpected error while handling a command", error);
+          connection.send({ type: "error", message: "Internal server error" });
+        }
+      });
+
+      socket.on("disconnect", () => matchmaker.disconnect(connection));
+    }
   });
 
   await new Promise<void>((resolve) =>

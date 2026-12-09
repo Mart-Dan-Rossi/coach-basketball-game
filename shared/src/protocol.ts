@@ -22,7 +22,13 @@ export type RoomStatus = {
 
 export type ServerMessage =
   | { type: "update"; view: ClientView; status: RoomStatus }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  // Another connection took this player's seat. This one is closed
+  | { type: "replaced" };
+
+// What a browser sends when it connects (Socket.IO "auth")
+export const TOKEN_MIN_LENGTH = 16;
+export const TOKEN_MAX_LENGTH = 100;
 
 // Typed Socket.IO events, shared by the server and the browser
 export interface ClientToServerEvents {

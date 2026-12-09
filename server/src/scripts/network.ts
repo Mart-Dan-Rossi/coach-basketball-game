@@ -49,10 +49,18 @@ class NetworkPlayer {
   sizes: number[] = [];
   waiting = false;
   plays = false;
+  replaced = false;
   private actedOn = -1;
 
-  constructor(url: string) {
-    this.socket = io(url, { transports: ["websocket"], forceNew: true });
+  constructor(
+    url: string,
+    token: string = `network-token-${Math.random().toString(36).slice(2)}-0123456789`,
+  ) {
+    this.socket = io(url, {
+      transports: ["websocket"],
+      forceNew: true,
+      auth: { token },
+    });
     this.socket.on("queue:waiting", () => {
       this.waiting = true;
     });
@@ -65,6 +73,11 @@ class NetworkPlayer {
 
   private receive(message: ServerMessage): void {
     this.sizes.push(JSON.stringify(message).length);
+
+    if (message.type === "replaced") {
+      this.replaced = true;
+      return;
+    }
 
     if (message.type === "error") {
       this.errors.push(message.message);
@@ -282,10 +295,93 @@ async function oversizedMessage(): Promise<void> {
   }
 }
 
+async function reloadOverTheNetwork(): Promise<void> {
+  const server = await startGameServer({ port: 0, reconnectTimeoutMs: 5000 });
+  const url = `http://localhost:${server.port}`;
+  const tokenA = "network-token-player-a-0123456789";
+  const a1 = new NetworkPlayer(url, tokenA);
+  const b = new NetworkPlayer(url, "network-token-player-b-0123456789");
+
+  try {
+    await waitFor(
+      () => a1.connected && b.connected,
+      5000,
+      "the sockets to connect",
+    );
+    a1.socket.emit("queue:join");
+    b.socket.emit("queue:join");
+    await waitFor(
+      () => a1.status !== null && b.status !== null,
+      5000,
+      "the match to start",
+    );
+    const side = a1.status!.you;
+
+    // He plays a bit, then reloads the page
+    a1.plays = true;
+    b.plays = true;
+    game.steps = 0;
+    game.max = 40;
+    a1.maybeAct();
+    b.maybeAct();
+    await waitFor(() => game.steps >= 40, 10_000, "40 steps");
+    await sleep(200);
+
+    a1.plays = false;
+    a1.socket.disconnect();
+    await waitFor(
+      () => b.status?.opponentConnected === false,
+      3000,
+      "the disconnection notice",
+    );
+
+    // The new page opens a new connection with the same token
+    const a2 = new NetworkPlayer(url, tokenA);
+    await waitFor(
+      () => a2.status !== null,
+      5000,
+      "the view of the returning player",
+    );
+
+    check("he returns to the same side", a2.status!.you === side);
+    check(
+      "he gets the whole narration again",
+      isDeepStrictEqual(
+        a2.match?.narration,
+        server.matchmaker.rooms[0].match.narration,
+      ),
+    );
+    check(
+      "the opponent sees him connected again",
+      b.status?.opponentConnected === true && b.status?.ended === null,
+    );
+
+    // A second tab replaces the first
+    const a3 = new NetworkPlayer(url, tokenA);
+    await waitFor(() => a2.replaced, 5000, "the replaced notice");
+    await waitFor(() => a3.status !== null, 5000, "the view of the new tab");
+    check(
+      "a second tab replaces the first one",
+      a2.replaced && a3.status!.you === side,
+    );
+    check(
+      "replacing a tab does not make the player lose",
+      b.status?.ended === null,
+    );
+    a2.socket.close();
+    a3.socket.close();
+  } finally {
+    a1.socket.close();
+    b.socket.close();
+    await server.close();
+  }
+}
+
 try {
   await playOverTheNetwork();
   await disconnectionOverTheNetwork();
   await oversizedMessage();
+  await reloadOverTheNetwork();
 } catch (error) {
   problems++;
   console.log("FAIL the test could not finish:", error);

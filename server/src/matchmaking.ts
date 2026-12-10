@@ -118,8 +118,7 @@ export class Matchmaker {
   // The player gives up. Only the connection that holds the seat can do it
   resign(connection: Connection): void {
     const seat = this.seats.get(connection.token);
-    if (!seat) {
-      // if (!seat || seat.connection?.id !== connection.id) {
+    if (!seat || seat.connection?.id !== connection.id) {
       connection.send({ type: "error", message: "You are not in a match" });
       return;
     }

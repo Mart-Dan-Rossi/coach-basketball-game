@@ -28,6 +28,9 @@ const MainMenu = () => {
             <Link to={"/rules"}>
               <p>Rules</p>
             </Link>
+            <Link to={"/online"}>
+              <p>Play online</p>
+            </Link>
           </div>
         </main>
         <footer>

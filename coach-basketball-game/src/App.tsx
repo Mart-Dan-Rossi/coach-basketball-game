@@ -5,6 +5,7 @@ import MainMenu from "./components/MainMenu";
 import Rules from "./components/Rules";
 import { GameContextProvider } from "./context/GameContextProvider";
 import GameStarted from "./StartGame";
+import OnlineLobby from "./components/online/OnlineLobby";
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
             <Route path="/home" element={<MainMenu />} />
             <Route path="/game-started" element={<GameStarted />} />
             <Route path="/rules" element={<Rules />} />
+            <Route path="/online" element={<OnlineLobby />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="bottom-right" />

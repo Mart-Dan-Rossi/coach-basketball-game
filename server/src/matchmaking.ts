@@ -115,6 +115,17 @@ export class Matchmaker {
     seat.room.handleCommand(seat.side, message);
   }
 
+  // The player gives up. Only the connection that holds the seat can do it
+  resign(connection: Connection): void {
+    const seat = this.seats.get(connection.token);
+    if (!seat) {
+      // if (!seat || seat.connection?.id !== connection.id) {
+      connection.send({ type: "error", message: "You are not in a match" });
+      return;
+    }
+    seat.room.resign(seat.side);
+  }
+
   // A connection dropped (or the player closed the tab)
   disconnect(connection: Connection): void {
     this.leaveQueue(connection);

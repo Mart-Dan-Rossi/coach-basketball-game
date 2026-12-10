@@ -338,5 +338,36 @@ function check(name: string, condition: boolean, detail = ""): void {
   check("the returning player is told he is still in the queue", second.queued);
 }
 
+// 9. Resigning
+{
+  const mm = new Matchmaker({ coinFlip: () => true });
+  const a = new FakeConnection("a", "token-player-a-0123456789");
+  const b = new FakeConnection("b", "token-player-b-0123456789");
+  mm.join(a);
+  mm.join(b);
+
+  // The first tab of A is replaced by a second one
+  const a2 = new FakeConnection("a2", "token-player-a-0123456789");
+  mm.connect(a2);
+  mm.resign(a);
+  check(
+    "a replaced connection can't resign",
+    a.errors.includes("You are not in a match") && mm.activeRooms === 1,
+  );
+
+  mm.resign(a2);
+  const end = b.ended as { winner?: string; reason?: string } | null;
+  check(
+    "the opponent of a player that resigns wins",
+    end?.winner === "TeamB" && end?.reason === "resigned",
+    JSON.stringify(end),
+  );
+  check("the seats are freed after resigning", mm.activeRooms === 0);
+
+  mm.join(a2);
+  mm.join(b);
+  check("both can look for a new match", mm.activeRooms === 1);
+}
+
 console.log(`\nMATCHMAKING: ${total} checks, ${problems} problems`);
 process.exitCode = problems > 0 ? 1 : 0;

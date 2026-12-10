@@ -5,7 +5,7 @@ export type TeamName = "TeamA" | "TeamB";
 export type MatchEnd = {
   // null when the match is closed by an internal error or ends in a tie
   winner: TeamName | null;
-  reason: "finished" | "forfeit" | "error";
+  reason: "finished" | "forfeit" | "resigned" | "error";
 };
 
 // What the client needs to explain to the player what is going on
@@ -36,6 +36,7 @@ export const TOKEN_MAX_LENGTH = 100;
 export interface ClientToServerEvents {
   "queue:join": () => void;
   "queue:leave": () => void;
+  "match:resign": () => void;
   command: (message: unknown) => void;
 }
 

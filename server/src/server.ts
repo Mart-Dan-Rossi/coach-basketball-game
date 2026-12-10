@@ -72,6 +72,8 @@ export async function startGameServer(options: GameServerOptions = {}) {
 
       socket.on("queue:leave", () => matchmaker.leaveQueue(connection));
 
+      socket.on("match:resign", () => matchmaker.resign(connection));
+
       socket.on("command", (message) => {
         try {
           matchmaker.command(connection, message);

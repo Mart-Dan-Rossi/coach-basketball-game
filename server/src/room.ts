@@ -113,6 +113,12 @@ export class Room {
     this.sendUpdate(other(side));
   }
 
+  // A player gives up: the opponent wins
+  resign(side: TeamName): void {
+    if (this.end) return;
+    this.finish({ winner: other(side), reason: "resigned" });
+  }
+
   // The only way a client changes the match
   handleCommand(side: TeamName, raw: unknown): void {
     const client = this.clients[side];

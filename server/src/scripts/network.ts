@@ -382,11 +382,53 @@ async function reloadOverTheNetwork(): Promise<void> {
   }
 }
 
+async function resignOverTheNetwork(): Promise<void> {
+  const server = await startGameServer({ port: 0 });
+  const url = `http://localhost:${server.port}`;
+  const a = new NetworkPlayer(url);
+  const b = new NetworkPlayer(url);
+
+  try {
+    await waitFor(
+      () => a.connected && b.connected,
+      5000,
+      "the sockets to connect",
+    );
+    a.socket.emit("queue:join");
+    b.socket.emit("queue:join");
+    await waitFor(
+      () => a.status !== null && b.status !== null,
+      5000,
+      "the match to start",
+    );
+
+    a.socket.emit("match:resign");
+    await waitFor(() => b.status?.ended != null, 5000, "the resignation");
+
+    check(
+      "the opponent wins when a player resigns",
+      b.status!.ended!.reason === "resigned" &&
+        b.status!.ended!.winner === b.status!.you,
+      JSON.stringify(b.status!.ended),
+    );
+    check(
+      "the player that resigned is told too",
+      a.status?.ended?.reason === "resigned" &&
+        a.status?.ended?.winner === b.status!.you,
+    );
+  } finally {
+    a.socket.close();
+    b.socket.close();
+    await server.close();
+  }
+}
+
 try {
   await playOverTheNetwork();
   await disconnectionOverTheNetwork();
   await oversizedMessage();
   await reloadOverTheNetwork();
+  await resignOverTheNetwork();
 } catch (error) {
   problems++;
   console.log("FAIL the test could not finish:", error);

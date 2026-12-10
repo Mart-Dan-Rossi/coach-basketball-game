@@ -2,33 +2,31 @@ import React from "react";
 import { Link } from "react-router-dom";
 // @ts-ignore
 import "../../styles/MainMenu.css";
-import type { RoomStatus } from "@basket/shared";
 import { useOnlineGame } from "../../online/useOnlineGame";
-
-function describeEnd(status: RoomStatus): string {
-  const { ended, you } = status;
-  if (!ended) return "";
-
-  if (ended.winner === null) return "Draw";
-
-  if (ended.reason === "resigned") {
-    return ended.winner === you
-      ? "You won: the opponent resigned"
-      : "You resigned";
-  }
-
-  const won = ended.winner === you;
-  if (ended.reason === "forfeit") {
-    return won
-      ? "You won: the opponent left the match"
-      : "You lost: you were disconnected for too long";
-  }
-  return won ? "You won!" : "You lost";
-}
+import OnlineGame from "./OnlineGame";
 
 const OnlineLobby = () => {
   const { phase, match, status, error, findMatch, cancelSearch, resign } =
     useOnlineGame();
+
+  // While there is a match on screen (also if the connection drops for a
+  // moment) the board is shown instead of the menu
+  if (
+    match &&
+    status &&
+    (phase === "playing" || phase === "ended" || phase === "offline")
+  ) {
+    return (
+      <OnlineGame
+        match={match}
+        status={status}
+        offline={phase === "offline"}
+        error={error}
+        onResign={resign}
+        onFindAnother={findMatch}
+      />
+    );
+  }
 
   return (
     <div className="main-menu">
@@ -55,43 +53,6 @@ const OnlineLobby = () => {
               <>
                 <p>Looking for an opponent...</p>
                 <button onClick={cancelSearch}>Cancel</button>
-              </>
-            )}
-
-            {phase === "playing" && match && status && (
-              <>
-                <p>Match found! You are {status.you}.</p>
-                <p>
-                  Quarter {match.quarter} - {match.timeLeft.minutes}:
-                  {String(match.timeLeft.seconds).padStart(2, "0")}
-                </p>
-                <p>
-                  TeamA {match.teamA.stats.points} - {match.teamB.stats.points}{" "}
-                  TeamB
-                </p>
-                <p>
-                  {status.youMustAct
-                    ? "It's your turn"
-                    : "Waiting for the opponent"}
-                </p>
-                {!status.opponentConnected && (
-                  <p>The opponent is disconnected.</p>
-                )}
-                <button
-                  onClick={() => {
-                    if (window.confirm("Do you really want to resign?"))
-                      resign();
-                  }}
-                >
-                  Resign
-                </button>
-              </>
-            )}
-
-            {phase === "ended" && status && (
-              <>
-                <p>{describeEnd(status)}</p>
-                <button onClick={findMatch}>Find another match</button>
               </>
             )}
 

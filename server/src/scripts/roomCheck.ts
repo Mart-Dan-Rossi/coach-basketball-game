@@ -6,6 +6,7 @@ import {
   type TeamName,
 } from "@basket/shared";
 import { Room, type Clock, type RoomClient } from "../room.js";
+import { randomMessage } from "./botPlayer.js";
 
 // ---------- Reproducible dice ----------
 function mulberry32(seed: number): () => number {
@@ -68,8 +69,8 @@ class FakeClient implements RoomClient {
 
   send(message: ServerMessage): void {
     const received = JSON.parse(JSON.stringify(message)) as ServerMessage;
-    if (received.type === "error") {
-      this.errors.push(received.message);
+    if (received.type !== "update") {
+      if (received.type === "error") this.errors.push(received.message);
       return;
     }
     this.match = Match.fromClientView(
@@ -112,68 +113,6 @@ function firstSelection(match: Match, side: TeamName): unknown {
     (p) => p.playerHaveTurn && !p.playerSelected,
   )!;
   return { type: "selectPlayer", position: player.position };
-}
-
-function pick<T>(items: T[]): T {
-  if (items.length === 0) throw new Error("The bot has no option to play");
-  return items[Math.floor(Math.random() * items.length)];
-}
-
-// A random valid message, decided ONLY from what the client can see
-function randomMessage(match: Match, side: TeamName): unknown {
-  const team = side === "TeamA" ? match.teamA : match.teamB;
-  const active = match.getActivePlayer();
-
-  if (!active) {
-    return pick(
-      team.players
-        .filter((p) => p.playerHaveTurn && !p.playerSelected)
-        .map((p) => ({ type: "selectPlayer", position: p.position })),
-    );
-  }
-
-  const options: unknown[] = [];
-  for (const action of match.getAvailableActions()) {
-    switch (action) {
-      case "move":
-      case "dribbling":
-        for (const dx of [-1, 0, 1]) {
-          for (const dy of [-1, 0, 1]) {
-            if (match.canMoveBy(active, dx, dy)) {
-              options.push({ type: "move", mode: action, dx, dy });
-            }
-          }
-        }
-        break;
-      case "pass":
-        for (const mate of team.players) {
-          if (mate !== active) {
-            options.push({
-              type: "pass",
-              receiver: [mate.ubicationX, mate.ubicationY],
-            });
-          }
-        }
-        break;
-      case "stealAttempt":
-        options.push({ type: "stealAttempt" });
-        break;
-      case "overwhelmingWaiting":
-      case "withCaution":
-      case "withoutTheBall":
-      case "tripleThreat":
-        options.push({ type: "wait", waitType: action });
-        break;
-      case "shoot":
-        options.push({ type: "shoot" });
-        break;
-      case "endTurn":
-        break;
-    }
-  }
-  return options.length > 0 && Math.random() < 0.85
-    ? pick(options)
-    : { type: "endTurn" };
 }
 
 // ---------- 1. The server acts for an idle player ----------
@@ -280,17 +219,11 @@ function randomMessage(match: Match, side: TeamName): unknown {
 // ---------- 5. A match nobody plays does not get stuck ----------
 {
   const { clock, a, b, room } = newRoom();
-  const startQuarter = room.match.quarter;
   let automatic = 0;
   while (!b.status?.ended && automatic < 3000) {
     clock.advance(60_000);
     automatic++;
   }
-
-  const violations = room.match.narration.filter((line) =>
-    line.includes("5 seconds violation"),
-  ).length;
-
   check(
     "an idle match is closed by the three 5-seconds-violations rule",
     b.status?.ended?.reason === "finished" && b.status?.ended?.winner === null,
@@ -301,7 +234,6 @@ function randomMessage(match: Match, side: TeamName): unknown {
     automatic < 1500,
     `${automatic} automatic actions`,
   );
-  
   check(
     "both clients agree with the server",
     isDeepStrictEqual(a.match?.narration, room.match.narration) &&
@@ -357,6 +289,27 @@ function randomMessage(match: Match, side: TeamName): unknown {
       `${a.status.ended.reason}, winner ${a.status.ended.winner}, ${room.match.teamA.stats.points}-${room.match.teamB.stats.points}`,
     );
   }
+}
+
+// ---------- 7. The status carries the server's time, so the client can count down ----------
+{
+  const { clock, room, a } = newRoom();
+  check(
+    "the status says how much time is left, using the server's own clock",
+    a.status!.deadline! - a.status!.serverNow === 60_000,
+  );
+
+  clock.advance(20_000);
+  room.disconnect("TeamB");
+  check(
+    "... and it is still right some time later",
+    a.status!.deadline! - a.status!.serverNow === 40_000,
+    `${a.status!.deadline! - a.status!.serverNow}`,
+  );
+  check(
+    "the disconnection counts down on the same clock",
+    a.status!.opponentReconnectDeadline! - a.status!.serverNow === 200_000,
+  );
 }
 
 console.log(`\nROOM: ${total} checks, ${problems} problems`);

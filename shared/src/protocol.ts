@@ -13,6 +13,10 @@ export type RoomStatus = {
   you: TeamName;
   waitingFor: TeamName | null; // the team the match is waiting for
   youMustAct: boolean;
+  // The server's own clock when this update was built. deadline and
+  // opponentReconnectDeadline are on that same clock, so the client only
+  // needs the difference between them and this value
+  serverNow: number;
   deadline: number | null; // epoch ms when the server acts for the idle player
   opponentConnected: boolean;
   opponentReconnectDeadline: number | null; // epoch ms when the opponent forfeits

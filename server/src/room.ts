@@ -76,8 +76,10 @@ export class Room {
     TeamB: null,
   };
 
-  private version = 0;
   private end: MatchEnd | null = null;
+
+  // Grows with every change of the match, so a client can ignore duplicated updates
+  private version = 0;
 
   constructor(options: RoomOptions = {}) {
     this.clock = options.clock ?? realClock;
@@ -141,6 +143,12 @@ export class Room {
     }
 
     this.afterChange();
+  }
+
+  // Stops every timer without telling anybody (the server is shutting down)
+  dispose(): void {
+    this.clearTurnTimer();
+    for (const side of SIDES) this.clearReconnectTimer(side);
   }
 
   private afterChange(): void {
@@ -230,12 +238,6 @@ export class Room {
     this.onEnd?.(end);
   }
 
-  // Stops every timer without telling anybody (the server is shutting down)
-  dispose(): void {
-    this.clearTurnTimer();
-    for (const side of SIDES) this.clearReconnectTimer(side);
-  }
-
   private clearTurnTimer(): void {
     if (this.turnTimer !== null) this.clock.clearTimeout(this.turnTimer);
     this.turnTimer = null;
@@ -277,6 +279,9 @@ export class Room {
       opponentReconnectDeadline: this.reconnectDeadline[opponent],
       ended: this.end,
       version: this.version,
+      // The server's own clock: deadline and opponentReconnectDeadline are on
+      // it too, so the client only needs the difference between them
+      serverNow: this.clock.now(),
     };
   }
 }

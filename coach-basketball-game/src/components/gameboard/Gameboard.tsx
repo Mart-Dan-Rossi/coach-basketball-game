@@ -11,13 +11,17 @@ import { Match } from "@basket/shared";
 import toast from "react-hot-toast";
 import { runCommand } from "../../utilities/runCommand";
 import { Coordinate } from "@basket/shared";
+import type { MatchActions } from "@basket/shared";
 
 interface Props {
   match: Match;
   setMatchState: (newMatchState: Match, action: string) => void;
+  // Who executes the commands. Without it the match itself does (local game)
+  actions?: MatchActions;
 }
 
-function Gameboard({ match, setMatchState }: Props) {
+function Gameboard({ match, setMatchState, actions: actionsProp }: Props) {
+  const actions: MatchActions = actionsProp ?? match;
   const teamA = match.teamA;
   const teamB = match.teamB;
 
@@ -326,7 +330,7 @@ function Gameboard({ match, setMatchState }: Props) {
 
                       setConfirmButtonHandler(() => {
                         return () => {
-                          match.movePlayer(
+                          actions.movePlayer(
                             activePlayer.team,
                             actionConfirmed,
                             dx,
@@ -442,7 +446,7 @@ function Gameboard({ match, setMatchState }: Props) {
       }
 
       runCommand(
-        () => match.passBall(passerSide, receiverUbication),
+        () => actions.passBall(passerSide, receiverUbication),
         `while handling pass`,
       );
 
@@ -539,7 +543,7 @@ function Gameboard({ match, setMatchState }: Props) {
     }
 
     runCommand(
-      () => match.selectPlayer(team.name, player.position),
+      () => actions.selectPlayer(team.name, player.position),
       "select player",
     );
 

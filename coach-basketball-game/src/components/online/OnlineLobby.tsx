@@ -1,13 +1,25 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import { createCommandActions } from "@basket/shared";
 // @ts-ignore
 import "../../styles/MainMenu.css";
 import { useOnlineGame } from "../../online/useOnlineGame";
 import OnlineGame from "./OnlineGame";
 
 const OnlineLobby = () => {
-  const { phase, match, status, error, findMatch, cancelSearch, resign } =
-    useOnlineGame();
+  const {
+    phase,
+    match,
+    status,
+    pending,
+    findMatch,
+    cancelSearch,
+    resign,
+    send,
+  } = useOnlineGame((message) => toast.error(message));
+
+  const actions = useMemo(() => createCommandActions(send), [send]);
 
   // While there is a match on screen (also if the connection drops for a
   // moment) the board is shown instead of the menu
@@ -21,7 +33,8 @@ const OnlineLobby = () => {
         match={match}
         status={status}
         offline={phase === "offline"}
-        error={error}
+        pending={pending}
+        actions={actions}
         onResign={resign}
         onFindAnother={findMatch}
       />
@@ -55,8 +68,6 @@ const OnlineLobby = () => {
                 <button onClick={cancelSearch}>Cancel</button>
               </>
             )}
-
-            {error && <p>{error}</p>}
 
             <Link to={"/"}>
               <p>Back to the menu</p>

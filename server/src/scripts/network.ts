@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { io, type Socket } from "socket.io-client";
 import {
+  createCommandActions,
   Match,
   type ClientToServerEvents,
   type RoomStatus,
@@ -423,12 +424,157 @@ async function resignOverTheNetwork(): Promise<void> {
   }
 }
 
+async function moveOverTheNetwork(): Promise<void> {
+  const server = await startGameServer({ port: 0 });
+  const url = `http://localhost:${server.port}`;
+  const a = new NetworkPlayer(url);
+  const b = new NetworkPlayer(url);
+
+  try {
+    await waitFor(
+      () => a.connected && b.connected,
+      5000,
+      "the sockets to connect",
+    );
+    a.socket.emit("queue:join");
+    b.socket.emit("queue:join");
+    await waitFor(
+      () => a.status !== null && b.status !== null,
+      5000,
+      "the match to start",
+    );
+
+    const room = server.matchmaker.rooms[0];
+    const players = [a, b];
+    const bySide = (side: string) =>
+      players.find((p) => p.status!.you === side)!;
+
+    // Both teams select until somebody is active
+    for (let i = 0; i < 4 && !room.match.getActivePlayer(); i++) {
+      const pending = room.match.getPendingTeam()!;
+      const mine = bySide(pending);
+      const before = mine.status!.version;
+      mine.socket.emit("command", firstFreePlayer(room.match, pending));
+      await waitFor(
+        () => mine.status!.version !== before,
+        5000,
+        "the selection",
+      );
+    }
+
+    const active = room.match.getActivePlayer()!;
+    const mover = bySide(active.team);
+    console.log(
+      `MOVE active=${active.team}-${active.position} at (${active.ubicationX},${active.ubicationY}) | pending=${room.match.getPendingTeam()} | mover sees you=${mover.status!.you} youMustAct=${mover.status!.youMustAct} | available=${room.match.getAvailableActions().join(",")}`,
+    );
+
+    // Try the four orthogonal directions until the server accepts one
+    const mode = room.match.getAvailableActions().includes("move")
+      ? "move"
+      : "dribbling";
+
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      if (!room.match.canMoveBy(active, dx, dy)) continue;
+
+      const from: [number, number] = [active.ubicationX, active.ubicationY];
+      const before = mover.status!.version;
+      const errorsBefore = mover.errors.length;
+      // The same path as the browser: through the translator
+      createCommandActions((command) =>
+        mover.socket.emit("command", command),
+      ).movePlayer(active.team, mode, dx, dy);
+      await waitFor(
+        () =>
+          mover.status!.version !== before ||
+          mover.errors.length > errorsBefore,
+        5000,
+        `the answer to the move (${dx},${dy})`,
+      );
+
+      if (mover.errors.length > errorsBefore) {
+        check(
+          `the server accepts the move (${dx},${dy})`,
+          false,
+          mover.errors[mover.errors.length - 1],
+        );
+        break;
+      }
+
+      if (mover.errors.length > errorsBefore) {
+        check(
+          `the server accepts the move (${dx},${dy})`,
+          false,
+          mover.errors[mover.errors.length - 1],
+        );
+        break;
+      }
+
+      const serverNow: [number, number] = [
+        active.ubicationX,
+        active.ubicationY,
+      ];
+      const seen = mover.match!.getActivePlayer()!;
+      check(
+        `a move (${dx},${dy}) goes where it was asked`,
+        serverNow[0] === from[0] + dx && serverNow[1] === from[1] + dy,
+        `from ${from} to ${serverNow}`,
+      );
+      check(
+        "the client sees the player where the server has him",
+        seen.ubicationX === serverNow[0] && seen.ubicationY === serverNow[1],
+        `client: ${seen.ubicationX},${seen.ubicationY}`,
+      );
+      // The board drawn by the screen is match.gameboard, not the coordinates
+      const board = mover.match!.gameboard;
+      const wrong: string[] = [];
+      for (const team of [mover.match!.teamA, mover.match!.teamB]) {
+        for (const p of team.players) {
+          const expected = p.team === "TeamA" ? 1 : 2;
+          const found = board[p.ubicationY - 1]?.[p.ubicationX - 1];
+          if (found !== expected) {
+            wrong.push(
+              `${p.team}-${p.position} at (${p.ubicationX},${p.ubicationY}) but the board has ${found}`,
+            );
+          }
+        }
+      }
+      check(
+        "the board of the client matches the position of every player",
+        wrong.length === 0,
+        wrong.slice(0, 3).join(" | "),
+      );
+      break;
+    }
+  } finally {
+    a.socket.close();
+    b.socket.close();
+    await server.close();
+  }
+}
+
+function firstFreePlayer(
+  match: import("@basket/shared").Match,
+  side: string,
+): unknown {
+  const team = side === "TeamA" ? match.teamA : match.teamB;
+  const player = team.players.find(
+    (p) => p.playerHaveTurn && !p.playerSelected,
+  )!;
+  return { type: "selectPlayer", position: player.position };
+}
+
 try {
   await playOverTheNetwork();
   await disconnectionOverTheNetwork();
   await oversizedMessage();
   await reloadOverTheNetwork();
   await resignOverTheNetwork();
+  await moveOverTheNetwork();
 } catch (error) {
   problems++;
   console.log("FAIL the test could not finish:", error);

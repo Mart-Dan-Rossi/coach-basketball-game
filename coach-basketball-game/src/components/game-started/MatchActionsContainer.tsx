@@ -8,13 +8,26 @@ import { Match } from "@basket/shared";
 import GameStatsModal from "./GameStatsModal";
 import toast from "react-hot-toast";
 import { runCommand } from "../../utilities/runCommand";
+import type { MatchActions } from "@basket/shared";
 
 interface Props {
   match: Match;
   setMatchState: (newMatchState: Match, action: string) => void;
+  actions?: MatchActions;
+  // Online: a command was sent and the server hasn't answered yet
+  pending?: boolean;
+  // Online: false when it's the opponent's turn
+  canAct?: boolean;
 }
 
-const MatchActionsContainer = ({ match, setMatchState }: Props) => {
+const MatchActionsContainer = ({
+  match,
+  setMatchState,
+  actions: actionsProp,
+  pending = false,
+  canAct = true,
+}: Props) => {
+  const actions: MatchActions = actionsProp ?? match;
   const {
     activateConfirmButton,
     setFinalisingAction,
@@ -57,6 +70,8 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
   const activeSide = match.getActivePlayer()?.team;
 
   const hideAll =
+    !canAct ||
+    pending ||
     actionConfirmed === "move" ||
     actionConfirmed === "dribbling" ||
     actionConfirmed === "pass";
@@ -167,7 +182,7 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
     setActionConfirmed(() => "stealAttempt");
 
     runCommand(
-      () => match.stealAttempt(activeSide),
+      () => actions.stealAttempt(activeSide),
       "while handling steal attempt",
     );
 
@@ -200,7 +215,7 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
     // setTripleThreatButtonSelected(() => false);
 
     runCommand(
-      () => match.wait(activeSide, type),
+      () => actions.wait(activeSide, type),
       `while handling ${type} wait`,
     );
 
@@ -216,7 +231,7 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
     setShootButtonSelected(() => false);
     setEndTurnButtonSelected(() => false);
 
-    runCommand(() => match.shoot(activeSide), "while handling shot");
+    runCommand(() => actions.shoot(activeSide), "while handling shot");
 
     setMatchState(match, "Shoot");
   }
@@ -228,7 +243,7 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
 
     setEndTurnButtonSelected(() => false);
 
-    runCommand(() => match.endTurn(activeSide), `while handling end turn`);
+    runCommand(() => actions.endTurn(activeSide), `while handling end turn`);
     setMatchState(matchCopy, `Handle end turn`);
   }
 
@@ -267,7 +282,7 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
           </div>
           <h4>Actions</h4>
           <span>
-            {match.getActivePlayer()
+            {canAct && match.getActivePlayer()
               ? `Points left: ${match.getActivePlayer()?.actionPoints}`
               : ""}
           </span>
@@ -299,19 +314,31 @@ const MatchActionsContainer = ({ match, setMatchState }: Props) => {
 
         <button
           onClick={
-            activateConfirmButton
-              ? () => {
-                  confirmButtonHandler();
-                }
-              : () => {
-                  toast("Select action first");
-                }
+            pending
+              ? undefined
+              : activateConfirmButton
+                ? () => {
+                    confirmButtonHandler();
+                  }
+                : () => {
+                    toast("Select action first");
+                  }
           }
+          disabled={pending}
           className={
-            activateConfirmButton ? "confirm-button" : "disabled confirm-button"
+            activateConfirmButton && !pending
+              ? "confirm-button"
+              : "disabled confirm-button"
           }
         >
-          Confirm
+          {pending ? (
+            <span
+              className="online-spinner"
+              aria-label="Waiting for the server"
+            />
+          ) : (
+            "Confirm"
+          )}
         </button>
       </div>
 

@@ -134,3 +134,31 @@ export function executeCommand(
       return match.endTurn(side);
   }
 }
+
+// The methods the screen uses to act. A Match has all of them (local game);
+// in the online game this translator has them and sends a command instead.
+// The team is never part of the message: the server knows who is who
+export type MatchActions = Pick<
+  Match,
+  | "selectPlayer"
+  | "movePlayer"
+  | "passBall"
+  | "stealAttempt"
+  | "wait"
+  | "shoot"
+  | "endTurn"
+>;
+
+export function createCommandActions(
+  send: (command: GameCommand) => void,
+): MatchActions {
+  return {
+    selectPlayer: (_side, position) => send({ type: "selectPlayer", position }),
+    movePlayer: (_side, mode, dx, dy) => send({ type: "move", mode, dx, dy }),
+    passBall: (_side, receiver) => send({ type: "pass", receiver }),
+    stealAttempt: () => send({ type: "stealAttempt" }),
+    wait: (_side, waitType) => send({ type: "wait", waitType }),
+    shoot: () => send({ type: "shoot" }),
+    endTurn: () => send({ type: "endTurn" }),
+  };
+}

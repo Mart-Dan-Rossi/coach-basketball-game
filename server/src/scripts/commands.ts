@@ -4,6 +4,7 @@ import {
   executeCommand,
   getInitialPlayerStatsOnCreation,
   parseCommand,
+  createCommandActions,
 } from "@basket/shared";
 
 const garbage: unknown[] = [
@@ -123,6 +124,51 @@ for (const input of garbage) {
 if (JSON.stringify(match.toSnapshot()) !== before) {
   console.log("The match changed after garbage commands");
   problems++;
+}
+
+// The translator used by the screen: every action becomes a valid message
+{
+  const sent: unknown[] = [];
+  const actions = createCommandActions((command) => sent.push(command));
+
+  actions.selectPlayer("TeamA", "3");
+  actions.movePlayer("TeamA", "dribbling", -1, 1);
+  actions.passBall("TeamA", [5, 7]);
+  actions.stealAttempt("TeamA");
+  actions.wait("TeamA", "withCaution");
+  actions.shoot("TeamA");
+  actions.endTurn("TeamA");
+
+  const expected = [
+    { type: "selectPlayer", position: "3" },
+    { type: "move", mode: "dribbling", dx: -1, dy: 1 },
+    { type: "pass", receiver: [5, 7] },
+    { type: "stealAttempt" },
+    { type: "wait", waitType: "withCaution" },
+    { type: "shoot" },
+    { type: "endTurn" },
+  ];
+
+  if (!isDeepStrictEqual(sent, expected)) {
+    console.log("TRANSLATOR sent something different:", JSON.stringify(sent));
+    problems++;
+  }
+  for (const message of sent) {
+    try {
+      parseCommand(message);
+    } catch (error) {
+      console.log(
+        "TRANSLATOR message rejected:",
+        JSON.stringify(message),
+        error,
+      );
+      problems++;
+    }
+  }
+  if (sent.some((message) => "side" in (message as object))) {
+    console.log("TRANSLATOR: a message carries the team");
+    problems++;
+  }
 }
 
 console.log(

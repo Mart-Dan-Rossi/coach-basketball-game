@@ -13,6 +13,7 @@ const OnlineLobby = () => {
     match,
     status,
     pending,
+    receivedAt,
     findMatch,
     cancelSearch,
     resign,
@@ -36,6 +37,7 @@ const OnlineLobby = () => {
         pending={pending}
         actions={actions}
         onResign={resign}
+        receivedAt={receivedAt}
         onFindAnother={findMatch}
       />
     );

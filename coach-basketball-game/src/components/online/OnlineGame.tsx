@@ -10,6 +10,7 @@ import "../../styles/GameContainer.css";
 //@ts-ignore
 import "../../styles/OnlineGame.css";
 import { Link } from "react-router-dom";
+import { secondsLeft, useNow } from "../../online/useCountdown";
 
 interface Props {
   match: Match;
@@ -18,6 +19,7 @@ interface Props {
   pending: boolean;
   actions: MatchActions;
   onResign: () => void;
+  receivedAt: number;
   onFindAnother: () => void;
 }
 
@@ -28,6 +30,7 @@ const OnlineGame = ({
   pending,
   actions,
   onResign,
+  receivedAt,
   onFindAnother,
 }: Props) => {
   const {
@@ -41,6 +44,21 @@ const OnlineGame = ({
 
   // The player can only act on his own turn, with nothing in flight
   const canAct = status.youMustAct && !status.ended && !offline;
+
+  const showTimers = !status.ended && !offline;
+  const now = useNow(showTimers);
+  const turnSeconds = showTimers
+    ? secondsLeft(status.deadline, status.serverNow, receivedAt, now)
+    : null;
+  const opponentSeconds = showTimers
+    ? secondsLeft(
+        status.opponentReconnectDeadline,
+        status.serverNow,
+        receivedAt,
+        now,
+      )
+    : null;
+  const urgent = status.youMustAct && turnSeconds !== null && turnSeconds <= 10;
 
   // The context is shared with the local game, and a selection made on a
   // match that has changed is stale. The version grows with every change of
@@ -105,15 +123,29 @@ const OnlineGame = ({
       )}
       <div className="online-bar">
         <span>You are {status.you}</span>
-        <span>
+        <span role="status" aria-live="polite">
           {status.ended
             ? "Match over"
             : status.youMustAct
               ? "Your turn"
               : "Waiting for the opponent"}
         </span>
+        {turnSeconds !== null && (
+          <span role="timer" className={urgent ? "online-urgent" : ""}>
+            {status.youMustAct
+              ? `${turnSeconds} s left to act${urgent ? " - hurry up!" : ""}`
+              : `${turnSeconds} s left for the opponent`}
+          </span>
+        )}
         {!status.opponentConnected && !status.ended && (
-          <span>The opponent is disconnected</span>
+          <span>
+            <span role="status">The opponent is disconnected.</span>{" "}
+            {opponentSeconds !== null && (
+              <span role="timer">
+                They lose the match in {opponentSeconds} s.
+              </span>
+            )}
+          </span>
         )}
         {offline && <span>Connection lost. Reconnecting...</span>}
         {!status.ended && (

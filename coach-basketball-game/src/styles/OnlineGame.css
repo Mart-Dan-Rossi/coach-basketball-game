@@ -6,6 +6,11 @@
   padding: 8px 16px;
 }
 
+.online-urgent {
+  color: #b00020;
+  font-weight: bold;
+}
+
 .online-result {
   display: flex;
   align-items: center;

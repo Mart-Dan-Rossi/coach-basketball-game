@@ -32,6 +32,8 @@ export function useOnlineGame(onError?: (message: string) => void) {
   const [status, setStatus] = useState<RoomStatus | null>(null);
   // True from the moment a command is sent until the server answers
   const [pending, setPending] = useState(false);
+  // When (in this browser's own time) the last update arrived
+  const [receivedAt, setReceivedAt] = useState(0);
 
   const socketRef = useRef<GameSocket | null>(null);
   // The narration the client already has, needed to rebuild the next update
@@ -95,6 +97,7 @@ export function useOnlineGame(onError?: (message: string) => void) {
             narrationRef.current = next.narration;
             setMatch(next);
             setStatus(message.status);
+            setReceivedAt(performance.now());
             setPhase(message.status.ended ? "ended" : "playing");
             setPendingTo(false);
           } catch {
@@ -161,6 +164,7 @@ export function useOnlineGame(onError?: (message: string) => void) {
     match,
     status,
     pending,
+    receivedAt,
     findMatch,
     cancelSearch,
     resign,

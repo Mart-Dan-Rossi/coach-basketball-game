@@ -81,6 +81,8 @@ export class Room {
   // Grows with every change of the match, so a client can ignore duplicated updates
   private version = 0;
 
+  private lastAutoAction: { side: TeamName; version: number } | null = null;
+
   constructor(options: RoomOptions = {}) {
     this.clock = options.clock ?? realClock;
     this.turnTimeoutMs = options.turnTimeoutMs ?? 60_000;
@@ -198,6 +200,7 @@ export class Room {
 
     try {
       this.autoAction(side);
+      this.lastAutoAction = { side, version: this.version + 1 };
     } catch (error) {
       console.error("The automatic action failed", error);
       this.finish({ winner: null, reason: "error" });
@@ -282,6 +285,7 @@ export class Room {
       // The server's own clock: deadline and opponentReconnectDeadline are on
       // it too, so the client only needs the difference between them
       serverNow: this.clock.now(),
+      autoAction: this.lastAutoAction,
     };
   }
 }

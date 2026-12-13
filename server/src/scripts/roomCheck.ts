@@ -117,7 +117,7 @@ function firstSelection(match: Match, side: TeamName): unknown {
 
 // ---------- 1. The server acts for an idle player ----------
 {
-  const { clock, a, room, snapshot } = newRoom();
+  const { clock, a, b, room, snapshot } = newRoom();
   check(
     "the first deadline is 60 s away",
     a.status?.deadline === 60_000,
@@ -133,6 +133,18 @@ function firstSelection(match: Match, side: TeamName): unknown {
     snapshot() !== before,
   );
   check("the match is still going", room.match.getPendingTeam() !== null);
+
+  check(
+    "the status says the server acted for the idle player",
+    a.status?.autoAction?.side === room.match.teamA.name ||
+      b.status?.autoAction !== null,
+    JSON.stringify(a.status?.autoAction),
+  );
+  check(
+    "and it says in which version",
+    a.status!.autoAction!.version === a.status!.version,
+    `${a.status!.autoAction!.version} vs ${a.status!.version}`,
+  );
 }
 
 // ---------- 2. A valid command restarts the counter ----------
@@ -309,6 +321,17 @@ function firstSelection(match: Match, side: TeamName): unknown {
   check(
     "the disconnection counts down on the same clock",
     a.status!.opponentReconnectDeadline! - a.status!.serverNow === 200_000,
+  );
+}
+
+// ---------- 8. Only the server's own actions are marked ----------
+{
+  const { room, a } = newRoom();
+  const pending = room.match.getPendingTeam()!;
+  room.handleCommand(pending, firstSelection(room.match, pending));
+  check(
+    "a command from a player is not marked as an automatic action",
+    a.status?.autoAction === null,
   );
 }
 

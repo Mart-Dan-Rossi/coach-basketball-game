@@ -22,6 +22,9 @@ export type RoomStatus = {
   opponentReconnectDeadline: number | null; // epoch ms when the opponent forfeits
   ended: MatchEnd | null;
   version: number; // Grows with every change of the match, so a client can ignore duplicated updates
+  // Set when the server acted for a player who ran out of time, so the client
+  // can explain what happened. `version` is the version of that change
+  autoAction: { side: TeamName; version: number } | null;
 };
 
 export type ServerMessage =

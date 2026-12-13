@@ -6,12 +6,13 @@ dist
 a.txt
 b.txt
 c.txt
+d.txt
+e.txt
 seed*.txt
 full*.txt
 rt*.txt
 time_*.txt
 n.txtn.txt
-d.txt
 full_room.txt
 room_*.txtn.txt
 full_network.txt

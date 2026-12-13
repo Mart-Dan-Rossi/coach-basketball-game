@@ -10,7 +10,7 @@ const MainMenu = () => {
         <div className="game-logo-container">
           <img
             className="logo"
-            src="./Img/18679.png"
+            src="./img/18679.png"
             alt="Basketball tactics logo"
           />
         </div>

@@ -11,6 +11,7 @@ import "../../styles/GameContainer.css";
 import "../../styles/OnlineGame.css";
 import { Link } from "react-router-dom";
 import { secondsLeft, useNow } from "../../online/useCountdown";
+import { useOnlineNotices } from "../../online/useOnlineNotices";
 
 interface Props {
   match: Match;
@@ -59,6 +60,7 @@ const OnlineGame = ({
       )
     : null;
   const urgent = status.youMustAct && turnSeconds !== null && turnSeconds <= 10;
+  useOnlineNotices(status, receivedAt, now, offline);
 
   // The context is shared with the local game, and a selection made on a
   // match that has changed is stale. The version grows with every change of
@@ -130,24 +132,6 @@ const OnlineGame = ({
               ? "Your turn"
               : "Waiting for the opponent"}
         </span>
-        {turnSeconds !== null && (
-          <span role="timer" className={urgent ? "online-urgent" : ""}>
-            {status.youMustAct
-              ? `${turnSeconds} s left to act${urgent ? " - hurry up!" : ""}`
-              : `${turnSeconds} s left for the opponent`}
-          </span>
-        )}
-        {!status.opponentConnected && !status.ended && (
-          <span>
-            <span role="status">The opponent is disconnected.</span>{" "}
-            {opponentSeconds !== null && (
-              <span role="timer">
-                They lose the match in {opponentSeconds} s.
-              </span>
-            )}
-          </span>
-        )}
-        {offline && <span>Connection lost. Reconnecting...</span>}
         {!status.ended && (
           <button
             onClick={() => {

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: coach-basketball-server
+    runtime: node
+    plan: free
+    region: virginia
+    branch: monorepo
+    # Only the server and the shared package are installed, not the React client
+    buildCommand: npm ci --include=dev --workspace=shared --workspace=server && npm run build:shared && npm run build -w server
+    startCommand: npm start -w server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # The origin of the page that talks to this server (GitHub Pages, lowercase, no path)
+      - key: CLIENT_ORIGIN
+        value: https://mart-dan-rossi.github.io

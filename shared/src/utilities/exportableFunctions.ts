@@ -395,10 +395,13 @@ export function calculatePlayerOverallRating(
   return numberEntire(overallRating).toString();
 }
 
+// The shape of a React state setter, without depending on React
+type Setter<T> = (value: T | ((previous: T) => T)) => void;
+
 export function setPointsUsedOnThisSkill(
   statType: PlayerEditableStatsKeys,
   previousStats: PlayerStats,
-  setter: React.Dispatch<React.SetStateAction<PlayerStats>>,
+  setter: Setter<PlayerStats>,
   pointsUsedOnThisSkill: number,
 ): void {
   let previousStatsCopy = previousStats;

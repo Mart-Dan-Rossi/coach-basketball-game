@@ -10,6 +10,8 @@
     "dev:shared": "npm run dev -w shared",
     "dev:server": "npm run dev -w server",
     "dev:client": "npm start -w coach-basketball-game",
-    "build:shared": "npm run build -w shared"
+    "build:shared": "npm run check:shared && npm run build -w shared",
+    "check:shared": "node scripts/checkSharedIsPure.mjs",
+    "check:images": "node scripts/checkImages.mjs"
   }
 }

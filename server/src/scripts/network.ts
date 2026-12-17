@@ -13,6 +13,8 @@ import { randomMessage } from "./botPlayer.js";
 
 const MAX_STEPS = Number(process.env.MAX_STEPS ?? 3000);
 const game = { steps: 0, max: MAX_STEPS };
+// The checks play at full speed: they need a limit that never stops them
+const FAST = { burst: 1_000_000, perSecond: 1_000_000, maxDrops: 1_000_000 };
 
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -124,7 +126,7 @@ class NetworkPlayer {
 }
 
 async function playOverTheNetwork(): Promise<void> {
-  const server = await startGameServer({ port: 0 });
+  const server = await startGameServer({ port: 0, rateLimit: FAST });
   const url = `http://localhost:${server.port}`;
   const p1 = new NetworkPlayer(url);
   const p2 = new NetworkPlayer(url);
@@ -244,7 +246,11 @@ async function playOverTheNetwork(): Promise<void> {
 }
 
 async function disconnectionOverTheNetwork(): Promise<void> {
-  const server = await startGameServer({ port: 0, reconnectTimeoutMs: 400 });
+  const server = await startGameServer({
+    port: 0,
+    rateLimit: FAST,
+    reconnectTimeoutMs: 400,
+  });
   const url = `http://localhost:${server.port}`;
   const a = new NetworkPlayer(url);
   const b = new NetworkPlayer(url);
@@ -286,7 +292,7 @@ async function disconnectionOverTheNetwork(): Promise<void> {
 }
 
 async function oversizedMessage(): Promise<void> {
-  const server = await startGameServer({ port: 0 });
+  const server = await startGameServer({ port: 0, rateLimit: FAST });
   const url = `http://localhost:${server.port}`;
   const c = new NetworkPlayer(url);
 
@@ -302,7 +308,11 @@ async function oversizedMessage(): Promise<void> {
 }
 
 async function reloadOverTheNetwork(): Promise<void> {
-  const server = await startGameServer({ port: 0, reconnectTimeoutMs: 5000 });
+  const server = await startGameServer({
+    port: 0,
+    rateLimit: FAST,
+    reconnectTimeoutMs: 5000,
+  });
   const url = `http://localhost:${server.port}`;
   const tokenA = "network-token-player-a-0123456789";
   const a1 = new NetworkPlayer(url, tokenA);
@@ -384,7 +394,7 @@ async function reloadOverTheNetwork(): Promise<void> {
 }
 
 async function resignOverTheNetwork(): Promise<void> {
-  const server = await startGameServer({ port: 0 });
+  const server = await startGameServer({ port: 0, rateLimit: FAST });
   const url = `http://localhost:${server.port}`;
   const a = new NetworkPlayer(url);
   const b = new NetworkPlayer(url);
@@ -425,7 +435,7 @@ async function resignOverTheNetwork(): Promise<void> {
 }
 
 async function moveOverTheNetwork(): Promise<void> {
-  const server = await startGameServer({ port: 0 });
+  const server = await startGameServer({ port: 0, rateLimit: FAST });
   const url = `http://localhost:${server.port}`;
   const a = new NetworkPlayer(url);
   const b = new NetworkPlayer(url);
@@ -568,6 +578,156 @@ function firstFreePlayer(
   return { type: "selectPlayer", position: player.position };
 }
 
+async function rateLimitOverTheNetwork(): Promise<void> {
+  const server = await startGameServer({
+    port: 0,
+    rateLimit: { burst: 5, perSecond: 1, maxDrops: 20 },
+  });
+  const url = `http://localhost:${server.port}`;
+
+  const open = (token: string) => {
+    const answers: string[] = [];
+    const socket: ClientSocket = io(url, {
+      transports: ["websocket"],
+      forceNew: true,
+      reconnection: false,
+      auth: { token },
+    });
+    socket.on("message", (message) => {
+      if (message.type === "error") answers.push(message.message);
+    });
+    return { socket, answers };
+  };
+
+  const flooder = open("flooder-token-0123456789");
+  const polite = open("polite-token-0123456789");
+
+  try {
+    await waitFor(
+      () => flooder.socket.connected && polite.socket.connected,
+      5000,
+      "the sockets to connect",
+    );
+
+    for (let i = 0; i < 100; i++)
+      flooder.socket.emit("command", { type: "endTurn" });
+    await waitFor(
+      () => !flooder.socket.connected,
+      5000,
+      "the flooder to be disconnected",
+    );
+    check(
+      "a flood is dropped: only the burst gets an answer, and the connection is closed",
+      flooder.answers.length <= 6 && !flooder.socket.connected,
+      `${flooder.answers.length} answers to 100 messages`,
+    );
+
+    // Somebody who plays normally isn't affected, not even by the other one
+    for (let i = 0; i < 5; i++) {
+      polite.socket.emit("command", { type: "endTurn" });
+      await sleep(250);
+    }
+    await waitFor(
+      () => polite.answers.length === 5,
+      5000,
+      "the answers of the normal player",
+    );
+    check(
+      "a normal player gets an answer to every message",
+      polite.answers.length === 5 && polite.socket.connected,
+    );
+  } finally {
+    flooder.socket.close();
+    polite.socket.close();
+    await server.close();
+  }
+}
+
+async function originOverTheNetwork(): Promise<void> {
+  const server = await startGameServer({
+    port: 0,
+    rateLimit: FAST,
+    clientOrigin: "https://good.example",
+  });
+  const url = `http://localhost:${server.port}`;
+
+  const tryToConnect = async (origin?: string): Promise<boolean> => {
+    const socket: ClientSocket = io(url, {
+      transports: ["websocket"],
+      forceNew: true,
+      reconnection: false,
+      auth: {
+        token: `origin-check-${Math.random().toString(36).slice(2)}-0123456789`,
+      },
+      ...(origin ? { extraHeaders: { Origin: origin } } : {}),
+    });
+    const connected = await new Promise<boolean>((resolve) => {
+      socket.on("connect", () => resolve(true));
+      socket.on("connect_error", () => resolve(false));
+    });
+    socket.close();
+    return connected;
+  };
+
+  try {
+    check(
+      "the page of the game can connect",
+      await tryToConnect("https://good.example"),
+    );
+    check(
+      "another website can't connect",
+      !(await tryToConnect("https://evil.example")),
+    );
+    check(
+      "a script without Origin can (that is how these checks run)",
+      await tryToConnect(),
+    );
+  } finally {
+    await server.close();
+  }
+}
+
+async function fullServerOverTheNetwork(): Promise<void> {
+  const server = await startGameServer({
+    port: 0,
+    rateLimit: FAST,
+    maxConnections: 2,
+  });
+  const url = `http://localhost:${server.port}`;
+  const sockets: ClientSocket[] = [];
+
+  const connect = (n: number): Promise<string> =>
+    new Promise((resolve) => {
+      const socket: ClientSocket = io(url, {
+        transports: ["websocket"],
+        forceNew: true,
+        reconnection: false,
+        auth: { token: `full-check-${n}-0123456789-abcdef` },
+      });
+      sockets.push(socket);
+      socket.on("connect", () => resolve("connected"));
+      socket.on("connect_error", (error) => resolve(error.message));
+    });
+
+  try {
+    const first = await connect(1);
+    const second = await connect(2);
+    const third = await connect(3);
+    check(
+      "a server with room accepts connections",
+      first === "connected" && second === "connected",
+    );
+    check(
+      "a full server refuses new connections and says why",
+      third.toLowerCase().includes("full"),
+      third,
+    );
+  } finally {
+    sockets.forEach((socket) => socket.close());
+    await server.close();
+  }
+}
+
 try {
   await playOverTheNetwork();
   await disconnectionOverTheNetwork();
@@ -575,6 +735,9 @@ try {
   await reloadOverTheNetwork();
   await resignOverTheNetwork();
   await moveOverTheNetwork();
+  await rateLimitOverTheNetwork();
+  await originOverTheNetwork();
+  await fullServerOverTheNetwork();
 } catch (error) {
   problems++;
   console.log("FAIL the test could not finish:", error);

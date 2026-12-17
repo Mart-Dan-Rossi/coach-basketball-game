@@ -1,0 +1,71 @@
+name: Deploy the client to GitHub Pages
+
+on:
+  push:
+    branches: [monorepo]
+    paths:
+      - "coach-basketball-game/**"
+      - "shared/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy-client.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Linux tells apart "Img" from "img", Windows doesn't
+      - run: npm run check:images
+
+      - run: npm run build:shared
+
+      - name: Build the client
+        run: npm run build -w coach-basketball-game
+        env:
+          # With CI=true, Create React App turns every warning into an error
+          CI: "false"
+          PUBLIC_URL: /coach-basketball-game
+          REACT_APP_SERVER_URL: https://coach-basketball-server.onrender.com
+
+      # Without the variable the app would silently try localhost
+      - name: Check that the build points to the real server
+        run: grep -rq "coach-basketball-server.onrender.com" coach-basketball-game/build/static/js
+
+      # GitHub Pages serves 404.html for unknown paths, so reloading /online
+      # loads the app and the router takes it from there
+      - name: Make the 404 page the app itself
+        run: cp coach-basketball-game/build/index.html coach-basketball-game/build/404.html
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: coach-basketball-game/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

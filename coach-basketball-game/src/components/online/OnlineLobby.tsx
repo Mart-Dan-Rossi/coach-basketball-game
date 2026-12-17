@@ -52,7 +52,12 @@ const OnlineLobby = () => {
 
         <main>
           <div className="main-options">
-            {phase === "connecting" && <p>Connecting to the server...</p>}
+            {phase === "connecting" && (
+              <p>
+                Connecting to the server... If it was asleep, it can take up to
+                a minute.
+              </p>
+            )}
             {phase === "offline" && (
               <p>Connection lost. Trying to reconnect...</p>
             )}

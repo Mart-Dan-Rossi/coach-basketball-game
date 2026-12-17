@@ -11,7 +11,7 @@ function App() {
   return (
     <>
       <GameContextProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={process.env.PUBLIC_URL}>
           <Routes>
             <Route path="/" element={<MainMenu />} />
             <Route path="/home" element={<MainMenu />} />

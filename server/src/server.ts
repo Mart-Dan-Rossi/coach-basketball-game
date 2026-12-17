@@ -10,7 +10,11 @@ import {
   type ServerMessage,
   type ServerToClientEvents,
 } from "@basket/shared";
-import { Matchmaker, type Connection, type MatchmakerOptions } from "./matchmaking.js";
+import {
+  Matchmaker,
+  type Connection,
+  type MatchmakerOptions,
+} from "./matchmaking.js";
 import { RateLimiter } from "./rateLimiter.js";
 
 export type RateLimitOptions = {
@@ -27,7 +31,11 @@ export type GameServerOptions = MatchmakerOptions & {
   maxConnections?: number;
 };
 
-const DEFAULT_RATE_LIMIT: RateLimitOptions = { burst: 20, perSecond: 10, maxDrops: 200 };
+const DEFAULT_RATE_LIMIT: RateLimitOptions = {
+  burst: 20,
+  perSecond: 10,
+  maxDrops: 200,
+};
 const DEFAULT_MAX_CONNECTIONS = 100;
 const DROPS_WINDOW_MS = 10_000;
 
@@ -49,24 +57,29 @@ export async function startGameServer(options: GameServerOptions = {}) {
   app.get("/health", (_req, res) => res.send("ok"));
 
   const httpServer = http.createServer(app);
-  const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
-    cors: { origin: origins },
-    // The game only needs WebSocket
-    transports: ["websocket"],
-    // Every command is tiny: anything bigger than this closes the connection
-    maxHttpBufferSize: 10_000,
-    // Browsers always send their Origin, so another website can't use this
-    // server from its visitors' browsers. A script doesn't have to send it:
-    // this is NOT a protection against scripts
-    allowRequest: (req, callback) => {
-      const origin = req.headers.origin;
-      callback(null, origin === undefined || origins.includes(origin));
+  const io = new Server<ClientToServerEvents, ServerToClientEvents>(
+    httpServer,
+    {
+      cors: { origin: origins },
+      // The game only needs WebSocket
+      transports: ["websocket"],
+      // Every command is tiny: anything bigger than this closes the connection
+      maxHttpBufferSize: 10_000,
+      // Browsers always send their Origin, so another website can't use this
+      // server from its visitors' browsers. A script doesn't have to send it:
+      // this is NOT a protection against scripts
+      allowRequest: (req, callback) => {
+        const origin = req.headers.origin;
+        callback(null, origin === undefined || origins.includes(origin));
+        // callback(null, true);
+      },
     },
-  });
+  );
 
   // The memory of the server is limited: a full server says so
   io.use((_socket, next) => {
     if (io.engine.clientsCount > maxConnections) {
+      // if (io.engine.clientsCount > 1000) {
       next(new Error("The server is full, try again later"));
       return;
     }
@@ -138,7 +151,9 @@ export async function startGameServer(options: GameServerOptions = {}) {
     matchmaker.connect(connection);
   });
 
-  await new Promise<void>((resolve) => httpServer.listen(options.port ?? 0, resolve));
+  await new Promise<void>((resolve) =>
+    httpServer.listen(options.port ?? 0, resolve),
+  );
 
   return {
     port: (httpServer.address() as AddressInfo).port,

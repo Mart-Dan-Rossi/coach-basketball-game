@@ -12,6 +12,7 @@ import "../../styles/OnlineGame.css";
 import { Link } from "react-router-dom";
 import { secondsLeft, useNow } from "../../online/useCountdown";
 import { useOnlineNotices } from "../../online/useOnlineNotices";
+import toast from "react-hot-toast";
 
 interface Props {
   match: Match;
@@ -51,16 +52,27 @@ const OnlineGame = ({
   const turnSeconds = showTimers
     ? secondsLeft(status.deadline, status.serverNow, receivedAt, now)
     : null;
-  const opponentSeconds = showTimers
-    ? secondsLeft(
-        status.opponentReconnectDeadline,
-        status.serverNow,
-        receivedAt,
-        now,
-      )
-    : null;
   const urgent = status.youMustAct && turnSeconds !== null && turnSeconds <= 10;
   useOnlineNotices(status, receivedAt, now, offline);
+
+  useEffect(() => {
+    if (urgent) {
+      toast.error(`Your turn: ${turnSeconds} s left`, {
+        id: "TURN_URGENT",
+        icon: "⏳",
+        duration: Infinity,
+      });
+    } else {
+      toast.dismiss("TURN_URGENT");
+    }
+  }, [urgent, turnSeconds]);
+
+  // Leaving the game must not leave the notice on screen
+  useEffect(() => {
+    return () => {
+      toast.dismiss("TURN_URGENT");
+    };
+  }, []);
 
   // The context is shared with the local game, and a selection made on a
   // match that has changed is stale. The version grows with every change of

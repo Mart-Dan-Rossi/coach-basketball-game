@@ -57,7 +57,6 @@ export function parseCommand(input: unknown): GameCommand {
       if (
         !isInteger(dx) ||
         !isInteger(dy) ||
-        Math.abs(dx) > 1 ||
         Math.abs(dy) > 1 ||
         (dx === 0 && dy === 0)
       ) {

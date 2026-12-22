@@ -1,0 +1,81 @@
+name: Tests
+
+on:
+  push:
+    branches: [monorepo]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Guards
+        run: |
+          npm run check:images
+          npm run build:shared
+
+      - name: Types
+        run: |
+          npx tsc --noEmit -p server
+          npx tsc --noEmit -p coach-basketball-game
+
+      - name: Client tests
+        run: npm test -w coach-basketball-game -- --watchAll=false
+
+      - name: Engine and server checks
+        run: |
+          npm run commands -w server
+          npm run layouts -w server
+          npm run limiter -w server
+          npm run room -w server
+          npm run matchmaking -w server
+          npm run network -w server
+
+      # The bot stops with an error as soon as a rule of the game is broken.
+      # The result of a whole match is compared by hand: it is not stored in the repo
+      - name: Bot, normal matches
+        run: |
+          for seed in 1 2 3; do
+            SEED=$seed MAX_STEPS=30000 npm run play -w server
+          done
+
+      - name: Bot, through snapshots, views, the network entry point and planted faults
+        run: |
+          ROUNDTRIP=1 SEED=1 MAX_STEPS=3000 npm run play -w server
+          VIEWS=1 SEED=1 MAX_STEPS=5000 npm run play -w server
+          NETWORK=1 SEED=1 MAX_STEPS=10000 npm run play -w server
+          FAULTS=1 SEED=1 MAX_STEPS=5000 npm run play -w server
+
+  server-build:
+    # What Render does: it installs only shared and the server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --include=dev --workspace=shared --workspace=server
+      - run: npm run build:shared && npm run build -w server
+      - run: test -f server/dist/index.js

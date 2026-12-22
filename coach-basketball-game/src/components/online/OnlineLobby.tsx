@@ -55,7 +55,7 @@ const OnlineLobby = () => {
             {phase === "connecting" && (
               <p>
                 Connecting to the server... If it was asleep, it can take up to
-                a minute.
+                a minute or two.
               </p>
             )}
             {phase === "offline" && (

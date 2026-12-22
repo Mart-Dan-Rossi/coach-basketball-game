@@ -2,9 +2,9 @@
 
 A turn-based basketball tactics game for two players, playable online in the browser.
 
-**Play it:** https://mart-dan-rossi.github.io/coach-basketball-game/ — choose *Play online* to join the waiting list or *New game* and play on the same browser.
+**Play it:** https://mart-dan-rossi.github.io/coach-basketball-game/ — choose _Play online_ to join the waiting list or _New game_ and play on the same browser.
 
-> The server runs on a free plan. If nobody has played for a while, the first connection can take up to a minute while it wakes up.
+> The server runs on a free plan. If nobody has played for a while, the first connection can take up to a minute or two while it wakes up.
 
 ![An online match](docs/online-match.png)
 
@@ -27,11 +27,11 @@ flowchart LR
   R --> E[shared: game engine]
 ```
 
-| Folder | What it is |
-|---|---|
-| `shared/` | The game engine: pure TypeScript with no UI, used by the server and the client |
-| `server/` | Express and Socket.IO: matchmaking, one `Room` per match, timers, limits |
-| `coach-basketball-game/` | The React client |
+| Folder                   | What it is                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `shared/`                | The game engine: pure TypeScript with no UI, used by the server and the client |
+| `server/`                | Express and Socket.IO: matchmaking, one `Room` per match, timers, limits       |
+| `coach-basketball-game/` | The React client                                                               |
 
 Decisions worth knowing:
 
@@ -54,6 +54,8 @@ npm run dev:client    # terminal 2, port 3000
 Open `http://localhost:3000/online` and `http://localhost:3000/online?profile=b` in two tabs: the profile makes each tab a different player. To see the automatic actions quickly, start the server with `TURN_TIMEOUT_MS=5000` (Git Bash, macOS or Linux).
 
 ## Tests
+
+![Tests](https://github.com/Mart-Dan-Rossi/coach-basketball-game/actions/workflows/tests.yml/badge.svg?branch=monorepo)
 
 ```bash
 npm run room -w server          # timers, disconnections, a full match between two clients
@@ -81,6 +83,7 @@ The client is built by GitHub Actions and published on GitHub Pages (`.github/wo
 - The sides don't switch at half time yet.
 - The board can't be played with the keyboard.
 - Matches live in the memory of the server, so a restart ends them.
+- The client is built with Create React App, which is no longer maintained. `npm audit` reports advisories in its build tooling (none of it is deployed) and in `react-router` 6. Migrating to Vite and to React Router 7 is planned.
 
 ## Credits
 

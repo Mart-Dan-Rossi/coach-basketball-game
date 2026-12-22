@@ -98,6 +98,29 @@ async function main(): Promise<void> {
   const wake = await waitForHealth();
   console.log(`HEALTH ${SERVER_URL}/health answered after ${wake} ms`);
 
+  // A browser coming from another website must be refused
+  const refused = await new Promise<boolean>((resolve) => {
+    const socket = io(SERVER_URL, {
+      transports: ["websocket"],
+      forceNew: true,
+      reconnection: false,
+      auth: { token: newToken() },
+      extraHeaders: { Origin: "https://evil.example" },
+    });
+    socket.on("connect", () => {
+      socket.close();
+      resolve(false);
+    });
+    socket.on("connect_error", () => {
+      socket.close();
+      resolve(true);
+    });
+  });
+  check(
+    "a connection that says it comes from another website is refused",
+    refused,
+  );
+
   const a = new RemotePlayer(newToken());
   const b = new RemotePlayer(newToken());
 

@@ -79,3 +79,25 @@ jobs:
       - run: npm ci --include=dev --workspace=shared --workspace=server
       - run: npm run build:shared && npm run build -w server
       - run: test -f server/dist/index.js
+
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build:shared
+
+      - run: npm run regression -w server
+        env:
+          SEEDS: ${{ matrix.seed }}

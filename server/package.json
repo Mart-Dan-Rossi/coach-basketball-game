@@ -18,7 +18,8 @@
     "room": "tsx src/scripts/roomCheck.ts",
     "matchmaking": "tsx src/scripts/matchmakingCheck.ts",
     "network": "tsx src/scripts/network.ts",
-    "limiter": "tsx src/scripts/rateLimiterCheck.ts"
+    "limiter": "tsx src/scripts/rateLimiterCheck.ts",
+    "regression": "tsx src/scripts/regressionCheck.ts"
   },
   "dependencies": {
     "@basket/shared": "*",

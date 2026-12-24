@@ -5,6 +5,7 @@ services:
     plan: free
     region: virginia
     branch: monorepo
+    autoDeployTrigger: checksPass
     # Only the server and the shared package are installed, not the React client
     buildCommand: npm ci --include=dev --workspace=shared --workspace=server && npm run build:shared && npm run build -w server
     startCommand: npm start -w server

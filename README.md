@@ -76,7 +76,6 @@ SEED=1 MAX_STEPS=150000 npm run play -w server
 ## Deployment
 
 The client is built by GitHub Actions and published on GitHub Pages (`.github/workflows/deploy-client.yml`). The server runs on Render (`render.yaml`).
-The server is deployed by Render only after every check of the commit has passed.
 
 ## Known limitations
 
